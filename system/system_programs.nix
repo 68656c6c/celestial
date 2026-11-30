@@ -26,6 +26,10 @@
     kdeconnect.enable = true;
     # types the clipboard as keystrokes, into windows that take no paste
     ydotool.enable = true;
+    # Claude Desktop downloads its own Claude Code into ~/.config/Claude and
+    # runs it; a binary built for generic Linux needs a dynamic loader at the
+    # usual path, which nix-ld provides
+    nix-ld.enable = true;
     vscode = {
       enable = true;
       # By Marketplace id, lowercase. Versions are pinned in
