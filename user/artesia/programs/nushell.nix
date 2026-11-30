@@ -79,6 +79,13 @@
       }
       fortune
     '';
+    # the token from sops (diy-modules/host_github.nix), read here because an
+    # environment variable cannot carry a file's contents
+    extraEnv = ''
+      if ($env.GH_TOKEN_FILE? | default "" | path exists) {
+        $env.GH_TOKEN = (open --raw $env.GH_TOKEN_FILE | str trim)
+      }
+    '';
   };
 
   programs.carapace = {
