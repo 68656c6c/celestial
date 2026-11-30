@@ -52,6 +52,7 @@
   nss,
   OVMF,
   pango,
+  pipewire,
   qemu,
   systemd,
   trash-cli,
@@ -91,6 +92,7 @@ let
     nspr
     nss
     pango
+    pipewire
     stdenv.cc.cc.lib
     systemd
     vulkan-loader
