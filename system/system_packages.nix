@@ -88,6 +88,7 @@ in
     diy.helium
     diy.zen-browser
     diy.sunnify
+    diy.claude-desktop
     qt6.qtwayland
     kdePackages.dolphin
     kdePackages.dolphin-plugins
