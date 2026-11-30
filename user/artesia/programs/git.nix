@@ -1,15 +1,25 @@
-{ ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   xdg.configFile."git/allowed_signers".text = ''
     git.tlnxs@dralias.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ2pbnWqUAWbX+354ZDWWxKnR61RI/BaRpnkeevv1wEL
   '';
 
-  programs.gh = {
-    enable = true;
-    # `gh repo clone` lands on ssh, like the keys
-    settings.git_protocol = "ssh";
-  };
+  # Not programs.gh: its config.yml is a store link, and `gh auth login`
+  # writes to that file. Seeded once instead; `gh repo clone` lands on ssh.
+  home.packages = [ pkgs.gh ];
+  home.activation.ghConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    cfg="${config.xdg.configHome}/gh/config.yml"
+    if [ -L "$cfg" ] || [ ! -e "$cfg" ]; then
+      $DRY_RUN_CMD rm -f "$cfg"
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -D -m 0644 ${pkgs.writeText "gh-config.yml" "git_protocol: ssh\n"} "$cfg"
+    fi
+  '';
 
   programs.git = {
     enable = true;
