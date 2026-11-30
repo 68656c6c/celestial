@@ -51,6 +51,7 @@ in
     ntfs3g
     impression
     dig
+    jq
     nmap
     nwg-look
     adw-gtk3
