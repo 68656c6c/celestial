@@ -6,11 +6,11 @@
 
 appimageTools.wrapType2 rec {
   pname = "zen";
-  version = "1.24.3b";
+  version = "1.25b";
 
   src = fetchurl {
     url = "https://github.com/zen-browser/desktop/releases/download/${version}/${pname}-x86_64.AppImage";
-    sha256 = "sha256-T9v2qZkRskAGI2bA7LC0xoM0apBB/jFwaddnBTVj+hU=";
+    sha256 = "sha256-vW5EcW5ciOBTdGX01kBLFlDRQsH9Q4sRrTaLOfJhbkQ=";
   };
 
   extraBwrapArgs = [
