@@ -13,7 +13,10 @@
       };
       # No IdentityFile anywhere: the keys live in Bitwarden, its agent
       # (SSH_AUTH_SOCK, see system_services.nix) offers them.
+      # Port 443: networks and exit nodes that reset SSH on 22 let it through
       "github.com" = {
+        HostName = "ssh.github.com";
+        Port = 443;
         User = "git";
       };
     }
