@@ -96,8 +96,6 @@ in
     pathsToLink = [
       "/share/xdg-desktop-portal"
       "/share/applications"
-      # completions shipped by packages, read by nushell's fish completer
-      "/share/fish"
     ];
   };
 
