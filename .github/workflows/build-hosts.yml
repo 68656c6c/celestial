@@ -24,9 +24,6 @@ on:
         required: true
 
 env:
-  ATTIC_CACHE: celestial
-  ATTIC_PUBLIC_URL: ${{ vars.ATTIC_PUBLIC_URL || 'https://attic.cl2.artesia.cloud' }}
-  ATTIC_CACHE_URL: ${{ vars.ATTIC_PUBLIC_URL || 'https://attic.cl2.artesia.cloud' }}/celestial
   PUSH: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
 permissions:
@@ -97,6 +94,23 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
           persist-credentials: false
 
+      # The cache URLs and keys live in caches.json, the hosts read it too.
+      # vars.ATTIC_PUBLIC_URL, when set, replaces the attic server.
+      - name: Read the cache settings
+        id: caches
+        env:
+          ATTIC_PUBLIC_URL: ${{ vars.ATTIC_PUBLIC_URL }}
+        run: |
+          server="${ATTIC_PUBLIC_URL:-$(jq -er .attic.server caches.json)}"
+          cache="$(jq -er .attic.cache caches.json)"
+          {
+            echo "attic-server=$server"
+            echo "attic-cache=$cache"
+            echo "attic-url=$server/$cache"
+            jq -er '"substituters=\(.cachix.url) \(.nyx.url)"' caches.json
+            jq -er '"keys=\(.attic.key) \(.cachix.key) \(.nyx.key)"' caches.json
+          } >> "$GITHUB_OUTPUT"
+
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
           determinate: false
@@ -105,8 +119,8 @@ jobs:
             download-attempts = 8
             connect-timeout = 10
             stalled-download-timeout = 60
-            extra-substituters = https://celestial.cachix.org https://nyx-cache.chaotic.cx/
-            extra-trusted-public-keys = celestial:Ii3291OUFcJwNBkfMT3+oZn4V7yC+5XswXiWdoJ7peM= celestial.cachix.org-1:27CYgl28WMa6OGwoAK5WrTQVKmJIIhJYvOBpapp9ETk= nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk=
+            extra-substituters = ${{ steps.caches.outputs.substituters }}
+            extra-trusted-public-keys = ${{ steps.caches.outputs.keys }}
 
       # Not fatal here: without attic the host is still built and goes to
       # cachix, and the script fails the job afterwards.
@@ -116,8 +130,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 10
         with:
-          public-url: ${{ env.ATTIC_PUBLIC_URL }}
-          cache: ${{ env.ATTIC_CACHE }}
+          public-url: ${{ steps.caches.outputs.attic-server }}
+          cache: ${{ steps.caches.outputs.attic-cache }}
           attic-token: ${{ secrets.ATTIC_TOKEN }}
           tailscale-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           tailscale-secret: ${{ secrets.TS_OAUTH_SECRET }}
@@ -126,10 +140,12 @@ jobs:
         env:
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
           ATTIC_UP: ${{ steps.attic.outcome == 'success' }}
+          ATTIC_CACHE: ${{ steps.caches.outputs.attic-cache }}
+          ATTIC_CACHE_URL: ${{ steps.caches.outputs.attic-url }}
           # attic serves downloads only once it answered, and after cachix:
           # both hold what CI built, cachix is a CDN and attic sits behind
           # the lab's uplink, which every job of the run shares
-          NIX_CONFIG: ${{ steps.attic.outcome == 'success' && format('extra-substituters = {0}?priority=45', env.ATTIC_CACHE_URL) || '' }}
+          NIX_CONFIG: ${{ steps.attic.outcome == 'success' && format('extra-substituters = {0}?priority=45', steps.caches.outputs.attic-url) || '' }}
           # through the environment, not pasted into the script: the name is a
           # folder name from the checkout, which on a pull request is anyone's
           HOST: ${{ matrix.host }}

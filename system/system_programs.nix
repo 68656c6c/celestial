@@ -1,10 +1,12 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
+let
+  session = import ../user/artesia/lib/session.nix;
+in
 {
   programs = {
     # GSettings backed by dconf for every GTK app (color scheme, squeekboard's
     # visibility key); without it settings land in a memory backend and vanish
     dconf.enable = true;
-    # Apparently because it can mess with login shell, but I kinda want to go back to just nushell, we'll see later
     # Not for a bash that nushell or nix-shell started: /etc/bashrc runs before
     # the rcfile of nix develop, and replacing the shell there loses its environment.
     bash.interactiveShellInit = ''
@@ -24,11 +26,9 @@
     noctalia.recommendedServices.enable = true;
     sway = {
       wrapperFeatures.gtk = true;
-      extraSessionCommands = ''
-        export NIXOS_OZONE_WL=1
-        export QT_QPA_PLATFORM=wayland
-        export QT_QPA_PLATFORMTHEME=qt6ct
-      '';
+      extraSessionCommands = lib.concatStrings (
+        lib.mapAttrsToList (name: value: "export ${name}=${toString value}\n") session.wayland
+      );
     };
     gpu-screen-recorder.enable = true;
     kdeconnect.enable = true;

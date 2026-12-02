@@ -2,10 +2,12 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CACHE_NAME="${ATTIC_CACHE:-celestial}"
-CACHE_URL="${ATTIC_CACHE_URL:-https://attic.cl2.artesia.cloud/$CACHE_NAME}"
+CACHES="$REPO_ROOT/caches.json"
+CACHE_NAME="${ATTIC_CACHE:-$(jq -er .attic.cache "$CACHES")}"
+CACHE_URL="${ATTIC_CACHE_URL:-$(jq -er .attic.server "$CACHES")/$CACHE_NAME}"
 DO_PUSH="${PUSH:-1}"
-CACHIX_NAME="${CACHIX_CACHE:-celestial}"
+# caches.json has the cachix URL, a push takes the name: https://<name>.cachix.org
+CACHIX_NAME="${CACHIX_CACHE:-$(jq -er '.cachix.url | ltrimstr("https://") | split(".")[0]' "$CACHES")}"
 CACHIX_URL="https://$CACHIX_NAME.cachix.org"
 # cachix is 5 GB: only what takes long to build goes there, not whole hosts
 CACHIX_PACKAGES="${CACHIX_PACKAGES:-nlohmann_json millennium stremio lzbt-systemd}"
@@ -28,9 +30,9 @@ Environment:
   CACHIX_AUTH_TOKEN  when set, or after \`cachix authtoken\`, the packages named in
                    CACHIX_PACKAGES also go to the public cachix cache
   CACHIX_PACKAGES  package names for cachix    (default: $CACHIX_PACKAGES)
-  CACHIX_CACHE     cachix cache name           (default: celestial)
-  ATTIC_CACHE      cache name for attic push   (default: celestial)
-  ATTIC_CACHE_URL  binary cache endpoint       (default: https://attic.cl2.artesia.cloud/\$ATTIC_CACHE)
+  CACHIX_CACHE     cachix cache name           (default: from caches.json)
+  ATTIC_CACHE      cache name for attic push   (default: from caches.json)
+  ATTIC_CACHE_URL  binary cache endpoint       (default: the attic server in caches.json/\$ATTIC_CACHE)
   ATTIC_UP         set to false when attic is out of reach: hosts are still built,
                    their CACHIX_PACKAGES go to cachix, and the run fails at the end (default: true)
   PUSH             set to 0 to build only      (default: 1)

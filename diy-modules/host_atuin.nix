@@ -11,12 +11,7 @@ let
   #   ATUIN_USERNAME=...
   #   ATUIN_PASSWORD=...
   #   ATUIN_ENCRYPTION_KEY="the words `atuin key` prints on a logged-in host"
-  secrets = builtins.readFile ../secrets/secrets.yaml;
-  hostKey = builtins.match ".*&host_${config.networking.hostName} (age1[a-z0-9]+).*" (
-    builtins.readFile ../.sops.yaml
-  );
-  enabled =
-    lib.hasInfix "\natuin:" secrets && hostKey != null && lib.hasInfix (lib.head hostKey) secrets;
+  enabled = config.host.secrets.has "atuin";
 
   # atuin keeps its session in a database, so there is no file to hand it:
   # the login itself has to run, once per host.

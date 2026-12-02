@@ -1,7 +1,7 @@
 {
   lib,
   stdenv,
-  fetchurl,
+  sources,
   autoPatchelfHook,
   wrapGAppsHook3,
   gtk3,
@@ -12,12 +12,7 @@
 
 stdenv.mkDerivation rec {
   pname = "pangolin-client";
-  version = "0.2.0";
-
-  src = fetchurl {
-    url = "https://github.com/fosrl/windows-linux/releases/download/linux-${version}/${pname}-amd64-${version}.tar.gz";
-    sha256 = "sha256-CvLaiaFyS5GrQ9nDyWkRx2l3sXO3Cl2mDhHb6UuAIxU=";
-  };
+  inherit (sources.pangolin-client) version src;
 
   nativeBuildInputs = [
     autoPatchelfHook

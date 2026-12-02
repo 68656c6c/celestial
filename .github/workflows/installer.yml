@@ -11,6 +11,7 @@ on:
       - installer/**
       - flake.nix
       - flake.lock
+      - caches.json
       - .github/workflows/installer.yml
 
 permissions:
@@ -29,12 +30,16 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Read the cache settings
+        id: caches
+        run: jq -er '"cachix-url=\(.cachix.url)", "cachix-key=\(.cachix.key)"' caches.json >> "$GITHUB_OUTPUT"
+
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
           determinate: false
           extra-conf: |
-            extra-substituters = https://celestial.cachix.org
-            extra-trusted-public-keys = celestial.cachix.org-1:27CYgl28WMa6OGwoAK5WrTQVKmJIIhJYvOBpapp9ETk=
+            extra-substituters = ${{ steps.caches.outputs.cachix-url }}
+            extra-trusted-public-keys = ${{ steps.caches.outputs.cachix-key }}
 
       - name: Build the image
         run: |

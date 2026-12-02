@@ -8,11 +8,11 @@ description: >
 
 inputs:
   public-url:
-    description: URL of the attic server
-    default: https://attic.cl2.artesia.cloud
+    description: URL of the attic server, as in caches.json
+    required: true
   cache:
-    description: Cache name
-    default: celestial
+    description: Cache name, as in caches.json
+    required: true
   attic-token:
     description: attic token with pull and push permission on the cache
     required: true
