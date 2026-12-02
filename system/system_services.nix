@@ -1,5 +1,8 @@
 { lib, pkgs, ... }:
 
+let
+  session = import ../user/artesia/lib/session.nix;
+in
 {
   services = {
     # sched_ext scheduler tuned for desktop latency, and automatic nice/ionice
@@ -59,7 +62,7 @@
   };
 
   # Session-wide, so launcher-started apps and git signing reach the keys too
-  environment.sessionVariables.SSH_AUTH_SOCK = "$HOME/.bitwarden-ssh-agent.sock";
+  environment.sessionVariables.SSH_AUTH_SOCK = "$HOME/${session.bitwardenSshAgentSock}";
 
   # Flatpak asserts on portals. The compositors bring their own; this keeps a
   # host that has not picked one yet evaluating.

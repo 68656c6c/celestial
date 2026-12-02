@@ -79,10 +79,16 @@
         config.allowUnfree = true;
       };
 
-      # Every directory under system/per_host is a host.
+      # Every directory under system/per_host is a host, and every .nix file
+      # in it is part of that host.
       hosts = lib.attrNames (
         lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./system/per_host)
       );
+      nixFilesIn =
+        dir:
+        map (file: dir + "/${file}") (
+          lib.filter (lib.hasSuffix ".nix") (lib.attrNames (builtins.readDir dir))
+        );
 
       mkHost =
         name:
@@ -102,8 +108,9 @@
             }
             ./system
             ./imports
-            ./system/per_host/${name}/hardware-configuration.${name}.nix
-            ./system/per_host/${name}
+          ]
+          ++ nixFilesIn ./system/per_host/${name}
+          ++ [
             {
               home-manager = {
                 useGlobalPkgs = true;
@@ -142,15 +149,18 @@
         ];
       };
 
+      # nvfetcher writes diy-packages/_sources, it is not ours to lint or format
       lintFiles = lib.fileset.toSource {
         root = ./.;
-        fileset = lib.fileset.fileFilter (
+        fileset = lib.fileset.difference (lib.fileset.fileFilter (
           file: file.hasExt "nix" || file.hasExt "sh" || file.hasExt "yml" || file.hasExt "nu"
-        ) ./.;
+        ) ./.) ./diy-packages/_sources;
       };
     in
     {
-      formatter.${system} = pkgs.nixfmt-tree;
+      formatter.${system} = pkgs.nixfmt-tree.override {
+        settings.global.excludes = [ "diy-packages/_sources/*" ];
+      };
 
       packages.${system}.installer-iso = installer.config.system.build.isoImage;
 

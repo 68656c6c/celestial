@@ -1,11 +1,10 @@
 # Anthropic's Linux beta, from the official apt repository. The .deb carries
 # its own Electron; it is patched to find its libraries in the store.
-# diy-packages/claude-desktop.json is moved daily by
-# scripts/update-claude-desktop.sh.
+# Version and .deb come from diy-packages/nvfetcher.toml.
 {
   lib,
   stdenv,
-  fetchurl,
+  sources,
   dpkg,
   asar,
   autoPatchelfHook,
@@ -62,8 +61,6 @@
 }:
 
 let
-  pin = lib.importJSON ./claude-desktop.json;
-
   runtimeLibs = [
     alsa-lib
     at-spi2-core
@@ -121,12 +118,7 @@ let
 in
 stdenv.mkDerivation {
   pname = "claude-desktop";
-  inherit (pin) version;
-
-  src = fetchurl {
-    url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_${pin.version}_amd64.deb";
-    inherit (pin) hash;
-  };
+  inherit (sources.claude-desktop) version src;
 
   nativeBuildInputs = [
     dpkg

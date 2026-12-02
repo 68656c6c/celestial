@@ -1,17 +1,12 @@
 {
   lib,
   appimageTools,
-  fetchurl,
+  sources,
 }:
 
 appimageTools.wrapType2 rec {
   pname = "zen";
-  version = "1.24.3b";
-
-  src = fetchurl {
-    url = "https://github.com/zen-browser/desktop/releases/download/${version}/${pname}-x86_64.AppImage";
-    sha256 = "sha256-T9v2qZkRskAGI2bA7LC0xoM0apBB/jFwaddnBTVj+hU=";
-  };
+  inherit (sources.zen-browser) version src;
 
   extraBwrapArgs = [
     "--ro-bind-try /etc/egl /etc/egl"

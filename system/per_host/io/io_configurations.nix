@@ -1,12 +1,19 @@
 {
   config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
 
+let
+  caches = lib.importJSON ../../../caches.json;
+in
+
 {
   networking.hostName = "io";
+  # io takes its DNS from DHCP
+  networking.nameservers = [ ];
   host.disk.layout = "ext4";
   host.gpu = "nvidia";
   host.fastboot.enable = true;
@@ -19,9 +26,10 @@
   boot.kernelPackages =
     inputs.chaotic.unrestrictedPackages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_cachyos-lts;
   boot.kernelParams = [ "overlay.index=off" ];
+  # after our own caches, before cache.nixos.org
   nix.settings = {
-    substituters = [ "https://nyx-cache.chaotic.cx/" ];
-    trusted-public-keys = [ "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk=" ];
+    substituters = lib.mkOrder 1400 [ caches.nyx.url ];
+    trusted-public-keys = lib.mkOrder 1400 [ caches.nyx.key ];
   };
   host.monitors = [
     {

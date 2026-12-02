@@ -1,0 +1,15 @@
+{
+  "cachix": {
+    "url": "https://celestial.cachix.org",
+    "key": "celestial.cachix.org-1:27CYgl28WMa6OGwoAK5WrTQVKmJIIhJYvOBpapp9ETk="
+  },
+  "attic": {
+    "server": "https://attic.cl2.artesia.cloud",
+    "cache": "celestial",
+    "key": "celestial:Ii3291OUFcJwNBkfMT3+oZn4V7yC+5XswXiWdoJ7peM="
+  },
+  "nyx": {
+    "url": "https://nyx-cache.chaotic.cx/",
+    "key": "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk="
+  }
+}

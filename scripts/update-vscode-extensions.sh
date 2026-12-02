@@ -4,14 +4,14 @@
 # nixpkgs. Prints "<id>: <old> -> <new>" for each one that moved.
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=scripts/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 PINS="$REPO_ROOT/diy-modules/vscode_marketplace.lock.json"
 
 new="$(mktemp)"
 trap 'rm -f "$new"' EXIT
 
-nix --extra-experimental-features "nix-command flakes" \
-  eval --raw "$REPO_ROOT#lib.vscodeMarketplacePins" > "$new"
+nix_cmd eval --raw "$REPO_ROOT#lib.vscodeMarketplacePins" > "$new"
 
 # "<id> <version>" per pinned extension
 versions() {

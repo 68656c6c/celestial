@@ -7,7 +7,13 @@
 }:
 
 let
-  inherit (import ../lib/monitors.nix { inherit lib; }) fmtRefresh resolution;
+  inherit (import ../lib/monitors.nix { inherit lib; }) fmtRefresh resolution pangolinMenuX;
+
+  environment = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (
+      name: value: "${name} = ${builtins.toJSON (toString value)}"
+    ) (import ../lib/session.nix).wayland
+  );
 
   umbriel = osConfig.programs.umbriel.package;
 
@@ -19,8 +25,6 @@ let
     ${lib.optionalString (m.x != null) "position = [${toString m.x}, ${toString m.y}]"}
     scale = ${builtins.toJSON m.scale}
   '') osConfig.host.monitors;
-
-  pangolinMenuX = if builtins.length osConfig.host.monitors > 1 then "-233" else "387";
 
   workspaceBinds = lib.concatMapStrings (
     i:
@@ -63,9 +67,7 @@ let
     show_cheatsheet = false
 
     [environment]
-    NIXOS_OZONE_WL = "1"
-    QT_QPA_PLATFORM = "wayland"
-    QT_QPA_PLATFORMTHEME = "qt6ct"
+    ${environment}
 
     [input.keyboard]
     layout = "us"
@@ -153,7 +155,7 @@ let
     [[window_rule]]
     match.app_id = '^Pangolin-client$'
     match.title = '^pangolin-client$'
-    default_position = { x = ${pangolinMenuX}, y = -233, anchor = "bottom_right" }
+    default_position = { x = ${pangolinMenuX osConfig.host.monitors}, y = -233, anchor = "bottom_right" }
     border_width = 0
     shadow = false
 

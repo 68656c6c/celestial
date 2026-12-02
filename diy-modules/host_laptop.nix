@@ -8,32 +8,13 @@
 let
   cfg = config.host.laptop;
 
-  notify = pkgs.writeShellApplication {
-    name = "on-ac-notify";
-    runtimeInputs = with pkgs; [
-      coreutils
-      libnotify
-      util-linux
-    ];
-    text = ''
-      for bus in /run/user/*/bus; do
-        [ -e "$bus" ] || continue
-        uid="''${bus#/run/user/}"
-        uid="''${uid%/bus}"
-        [ "$uid" -ge 1000 ] || continue
-        runuser -u "$(id -nu "$uid")" -- env "DBUS_SESSION_BUS_ADDRESS=unix:path=$bus" \
-          notify-send -a celestial "$1" "$2" || true
-      done
-    '';
-  };
-
   # Started by the timer in place of the job itself.
   gate = pkgs.writeShellApplication {
     name = "on-ac-gate";
     runtimeInputs = [
       config.systemd.package
       pkgs.coreutils
-      notify
+      pkgs.diy.celestial-notify
     ];
     text = ''
       unit="$1" label="$2"
@@ -42,7 +23,7 @@ let
         exec systemctl start --no-block "$unit.service"
       fi
       printf '%s\n' "$label" > "/var/lib/on-ac/$unit"
-      on-ac-notify "Waiting for mains power" "The $label starts when the charger is plugged in."
+      celestial-notify "Waiting for mains power" "The $label starts when the charger is plugged in." || true
     '';
   };
 
@@ -68,7 +49,7 @@ let
     runtimeInputs = [
       config.systemd.package
       pkgs.coreutils
-      notify
+      pkgs.diy.celestial-notify
     ];
     text = ''
       for marker in /var/lib/on-ac/*; do
@@ -77,7 +58,7 @@ let
         label="$(cat "$marker")"
         rm -f "$marker"
         systemctl start --no-block "$unit.service"
-        on-ac-notify "On mains power" "Starting the $label that was waiting."
+        celestial-notify "On mains power" "Starting the $label that was waiting." || true
       done
     '';
   };

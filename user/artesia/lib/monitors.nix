@@ -15,4 +15,7 @@
       "${toString whole}.${lib.fixedWidthNumber 3 milli}";
 
   resolution = m: "${toString m.width}x${toString m.height}";
+
+  # x offset of Pangolin's tray menu window, see the window rule in niri.nix
+  pangolinMenuX = monitors: if builtins.length monitors > 1 then "-233" else "387";
 }

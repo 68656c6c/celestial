@@ -1,7 +1,15 @@
 { unstable, niri-float-sticky }:
-final: prev: {
+final: prev:
+let
+  # Upstream releases from diy-packages/nvfetcher.toml, see scripts/update-sources.sh
+  sources = final.callPackage ../diy-packages/_sources/generated.nix { };
+in
+{
   # Software not in nixpkgs, available as pkgs.diy.<name>
-  diy = import ../diy-packages { pkgs = final; };
+  diy = import ../diy-packages {
+    pkgs = final;
+    inherit sources;
+  };
   inherit niri-float-sticky;
 
   # nixpkgs electron cannot find libva, so calls and streams are decoded on the
@@ -27,16 +35,14 @@ final: prev: {
   xdg-desktop-portal-umbriel = unstable.xdg-desktop-portal-umbriel;
   bitwarden-desktop = unstable.bitwarden-desktop;
   opencode = unstable.opencode;
-  # The release in diy-packages/claude-code.json, moved daily by
-  # scripts/update-claude-code.sh; unstable's own once it has caught up
+  # The release nvfetcher found; unstable's own once it has caught up
   claude-code =
-    let
-      manifest = final.lib.importJSON ../diy-packages/claude-code.json;
-    in
-    if final.lib.versionOlder manifest.version unstable.claude-code.version then
+    if final.lib.versionOlder sources.claude-code.version unstable.claude-code.version then
       unstable.claude-code
     else
-      unstable.claude-code.override { inherit manifest; };
+      unstable.claude-code.overrideAttrs { inherit (sources.claude-code) version src; };
+  # Built from pangolin-cli.json, which scripts/update-sources.sh moves to the
+  # version nvfetcher found once it knows the Go dependency hash for it
   pangolin-cli =
     let
       pin = final.lib.importJSON ../diy-packages/pangolin-cli.json;

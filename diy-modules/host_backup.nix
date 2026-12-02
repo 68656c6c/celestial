@@ -9,12 +9,7 @@ let
   # a restic environment file (RESTIC_REPOSITORY, RESTIC_PASSWORD, backend
   # keys), one per host.
   secretName = "${config.networking.hostName}-restic";
-  secrets = builtins.readFile ../secrets/secrets.yaml;
-  hostKey = builtins.match ".*&host_${config.networking.hostName} (age1[a-z0-9]+).*" (
-    builtins.readFile ../.sops.yaml
-  );
-  enabled =
-    lib.hasInfix "${secretName}:" secrets && hostKey != null && lib.hasInfix (lib.head hostKey) secrets;
+  enabled = config.host.secrets.has secretName;
 in
 
 lib.mkIf enabled {

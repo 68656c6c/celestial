@@ -125,19 +125,6 @@ if [ "$ENROLLED" = false ] && ! as_root test -s "$KEY_DIR/password"; then
   unset first second
 fi
 
-write_new "$HOST_DIR/default.nix" << EOF
-{ ... }:
-
-{
-  imports = [
-    ./${HOSTNAME}_packages.nix
-    ./${HOSTNAME}_configurations.nix
-    ./${HOSTNAME}_programs.nix
-    ./${HOSTNAME}_services.nix
-  ];
-}
-EOF
-
 DMI_LINE="host.dmi = [ ];"
 [ -n "$PRODUCT" ] && DMI_LINE="host.dmi = [ \"$PRODUCT\" ];"
 GPU_LINE="# host.gpu = \"intel\"; # intel, amd or nvidia; none recognised"
@@ -161,10 +148,6 @@ write_new "$HOST_DIR/${HOSTNAME}_configurations.nix" << EOF
   host.fastboot.enable = true;
   host.upgrade.enable = true;
   host.gaming.enable = true;
-  networking.nameservers = [
-    "1.1.1.1"
-    "1.0.0.1"
-  ];
 
   $MONITORS_BLOCK
 
