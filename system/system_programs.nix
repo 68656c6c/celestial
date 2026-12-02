@@ -23,6 +23,15 @@ in
       ];
       publicKey = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCsVh2AZM80rNw8JiqcdPIl+Ln5cSefXXD6IW9sLWp3y49eCFLyjXvFKVm5/M8+hyskNiyOszdX31qlYqWFY6xF750CezcDhJx1ifQwtwTqar3ArEc7h1j1phy5YDEemM7wlhRuONplBN0Q9H3ebEqhf97cJMbvBuCKyiFmSxDMwkl728R7c7eD8EpsLIUI7gR2OLAdzt283r6ypbXeSdKTdHyh2wh5KIDFNypYCZOu9tPvix/JnhgHUyR8X8Yx05dcOMX2STVs9cRDOfAPi7UuHBTYp9pAtobh9TRxCUt0PKkn6tDizPlN4xmrf4dE7GhRb6goo9bgVdOU2XsI7ZakH42T5ksxQsbHmBS1mALU5Va9Qeg4z6fJWDDtKQA5uWR7avIHYUQU/PmP9bjD5KtFEzK8S4bMONnm392PDU4Xk57Q0iCRz0TthY0bZ3Wj4jI0HkAPNtZ0UUIlVM8zBortG/gCOQfjCfkn1cfvrjWG/I314Pr4iY0EXlP+UJtDsTPsJnbc3c9EDTsZTSB16mS/ne1y4IQigK4eik8eV0cO6OMZPQT2BSIFcOSK9m7actZhKESYVYhJcu7uigOz6bq8au9Ls43+onGVyfgVRC6NuMwJyReWpdqgzEmeePoexqi3CdVF5b3U1vjgXN/jbkWtrlbG9iVho8hOrb//VU+Jpw==";
     };
+    # GitHub over 443 (user/artesia/programs/ssh.nix); the key GitHub publishes
+    # at api.github.com/meta
+    ssh.knownHosts.github = {
+      hostNames = [
+        "github.com"
+        "[ssh.github.com]:443"
+      ];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+    };
     noctalia.recommendedServices.enable = true;
     sway = {
       wrapperFeatures.gtk = true;
