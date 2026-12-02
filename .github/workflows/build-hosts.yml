@@ -119,6 +119,10 @@ jobs:
             download-attempts = 8
             connect-timeout = 10
             stalled-download-timeout = 60
+            # a run is mostly downloading the closure into an empty store:
+            # more at once than the defaults of 16 and 25
+            max-substitution-jobs = 64
+            http-connections = 128
             extra-substituters = ${{ steps.caches.outputs.substituters }}
             extra-trusted-public-keys = ${{ steps.caches.outputs.keys }}
 
