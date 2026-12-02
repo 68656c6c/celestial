@@ -77,33 +77,6 @@ in
         let result = (which $flag | get path);
         if ($result | is-empty) { $"($flag) not found" } else { $result | first | path expand }
       }
-      # Completions for external commands come from fish, aliases expanded first
-      # so `ll` completes like eza. Values with spaces or quotes that are real
-      # paths get quoted, the way nushell needs them.
-      let fish_completer = {|spans|
-        ${pkgs.fish}/bin/fish --command $"complete '--do-complete=($spans | str replace --all "'" "\\'" | str join ' ')'"
-        | from tsv --flexible --noheaders --no-infer
-        | rename value description
-        | update value {|row|
-          let value = $row.value
-          let need_quote = ['\' ',' '[' ']' '(' ')' ' ' '\t' "'" '"' "`"] | any {|c| $c in $value }
-          if ($need_quote and ($value | path exists)) {
-            let expanded = if ($value starts-with ~) { $value | path expand --no-symlink } else { $value }
-            $'"($expanded | str replace --all "\"" "\\\"")"'
-          } else { $value }
-        }
-      }
-      $env.config.completions.external = {
-        enable: true
-        completer: {|spans|
-          let alias = scope aliases | where name == $spans.0 | get -o 0.expansion
-          let spans = if $alias != null {
-            $spans | skip 1 | prepend ($alias | split row ' ' | take 1)
-          } else { $spans }
-          do $fish_completer $spans
-        }
-      }
-
       fortune
     '';
     # the token from sops (diy-modules/host_github.nix), read here because an
@@ -113,5 +86,10 @@ in
         $env.GH_TOKEN = (open --raw $env.GH_TOKEN_FILE | str trim)
       }
     '';
+  };
+
+  programs.carapace = {
+    enable = true;
+    enableNushellIntegration = true;
   };
 }

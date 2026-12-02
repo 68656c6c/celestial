@@ -28,6 +28,8 @@ in
   # Stable release for everything, unstable for the few that need to move faster
   hyprpicker = unstable.hyprpicker;
   nushell = unstable.nushell;
+  # its nushell completer has to match the nushell above
+  carapace = unstable.carapace;
   atuin = unstable.atuin;
   flameshot = unstable.flameshot;
   noctalia = unstable.noctalia;
