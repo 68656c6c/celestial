@@ -8,18 +8,18 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.332";
+    version = "2.1.335";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.332/linux-x64/claude.zst";
-      sha256 = "sha256-6fU3KOCT+5vqfpx1CUts/X5qgu43ke+78iI41mlfYiA=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.335/linux-x64/claude.zst";
+      sha256 = "sha256-5ywPcrHjV942TjEkkNtVXRuCgYzb5zBIQrnr242SFDw=";
     };
   };
   claude-desktop = {
     pname = "claude-desktop";
-    version = "6.28899.6";
+    version = "18.19841.1";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_amd64.deb";
-      sha256 = "sha256-fjgWAdhlcBSWQ9Uum4nCZXWrEvp4iqQf/dTMpbBjjPg=";
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.19841.1_amd64.deb";
+      sha256 = "sha256-4oakiXFUuHA/8/+Cy6CaQM+eyKgJcGSwahXOqfTiSVk=";
     };
   };
   helium = {
@@ -51,10 +51,10 @@
   };
   zen-browser = {
     pname = "zen-browser";
-    version = "1.24.3b";
+    version = "1.25b";
     src = fetchurl {
-      url = "https://github.com/zen-browser/desktop/releases/download/1.24.3b/zen-x86_64.AppImage";
-      sha256 = "sha256-T9v2qZkRskAGI2bA7LC0xoM0apBB/jFwaddnBTVj+hU=";
+      url = "https://github.com/zen-browser/desktop/releases/download/1.25b/zen-x86_64.AppImage";
+      sha256 = "sha256-vW5EcW5ciOBTdGX01kBLFlDRQsH9Q4sRrTaLOfJhbkQ=";
     };
   };
 }
