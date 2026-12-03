@@ -18,7 +18,7 @@
     size = osConfig.host.cursor.size;
   };
   home.sessionVariables = {
-    NIXOS_OZONE_WL = 1;
+    inherit ((import ./lib/session.nix).wayland) NIXOS_OZONE_WL;
     NH_OS_FLAKE = "${config.home.homeDirectory}/.dotfiles";
     WLR_NO_HARDWARE_CURSORS = 1;
     XCURSOR_SIZE = osConfig.host.cursor.size;

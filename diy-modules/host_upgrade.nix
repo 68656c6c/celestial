@@ -7,6 +7,7 @@
 
 let
   cfg = config.host.upgrade;
+  inherit (lib.importJSON ../caches.json) attic;
 
   upgrade = pkgs.writeShellApplication {
     name = "celestial-upgrade";
@@ -18,7 +19,7 @@ let
       pkgs.curl
       pkgs.findutils
       pkgs.gitMinimal
-      pkgs.libnotify
+      pkgs.diy.celestial-notify
       pkgs.util-linux
     ];
     text = ''
@@ -35,26 +36,10 @@ let
         exit 1
       fi
 
-      # fails when nobody was there to be told
-      notify() {
-        local sent=1
-        for bus in /run/user/*/bus; do
-          [ -e "$bus" ] || continue
-          uid="''${bus#/run/user/}"
-          uid="''${uid%/bus}"
-          [ "$uid" -ge 1000 ] || continue
-          if runuser -u "$(id -nu "$uid")" -- env "DBUS_SESSION_BUS_ADDRESS=unix:path=$bus" \
-            notify-send -a celestial "$1" "$2"; then
-            sent=0
-          fi
-        done
-        return "$sent"
-      }
-
       # once per commit on main, not once per timer run
       notify_once() {
         [ -e "$state/told" ] && return 0
-        if notify "$1" "$2"; then
+        if celestial-notify "$1" "$2"; then
           touch "$state/told"
         fi
       }
@@ -140,13 +125,13 @@ let
       # flake-only machine does not have
       touch "$state/pending"
       if ! nixos-rebuild ${cfg.operation} --no-reexec --store-path "$main_out"; then
-        notify "System update failed" "main ($short) was downloaded but not installed. journalctl -u celestial-upgrade" || true
+        celestial-notify "System update failed" "main ($short) was downloaded but not installed. journalctl -u celestial-upgrade" || true
         exit 1
       fi
       rm -f "$state/pending"
       printf '%s\n' "$main_out" > "$state/followed"
       echo "now on main ($short)"
-      notify "System updated to main" ${
+      celestial-notify "System updated to main" ${
         lib.escapeShellArg (
           if cfg.operation == "boot" then
             "The new generation starts at the next boot."
@@ -198,7 +183,7 @@ in
 
     cache = lib.mkOption {
       type = lib.types.str;
-      default = "https://attic.cl2.artesia.cloud/celestial";
+      default = "${attic.server}/${attic.cache}";
       description = "The cache CI pushes to. Asked when a download fails, to tell a system that is not built from a cache that is out of reach.";
     };
   };

@@ -13,10 +13,6 @@
   host.upgrade.enable = true;
   host.gaming.enable = true;
   host.bootsplash.enable = true;
-  networking.nameservers = [
-    "1.1.1.1"
-    "1.0.0.1"
-  ];
 
   host.monitors = [
     {

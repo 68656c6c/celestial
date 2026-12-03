@@ -4,8 +4,9 @@ My NixOS stack: one flake, home-manager, niri with noctalia, or sway, four machi
 
 ## Folder structure
 ```
-  diy-modules     - custom options and modules (host facts, disk, gpu, laptop, fastboot, Secure Boot, bootsplash, gaming, following main; backup, atuin, Pangolin client, VS Code extensions)
-  diy-packages    - software not in nixpkgs, used as pkgs.diy.<name>
+  caches.json     - binary cache URLs and keys, read by the hosts, the installer, the workflows and build-hosts.sh
+  diy-modules     - the host.* options: machine facts, feature switches, and modules a secret switches on
+  diy-packages    - software not in nixpkgs, one file each, used as pkgs.diy.<file name>
   disko           - the one disk layout every host uses (ESP, root, optional swap)
   docs            - how the repo fits together
   imports         - third-party modules every host loads
@@ -34,7 +35,7 @@ The other machines follow by themselves (`host.upgrade`, `diy-modules/host_upgra
 Mod+Slash searches the hotkeys in the launcher, Mod+Shift+Slash shows niri's own overlay; both come from the bind table in `user/artesia/programs/niri.nix`.
 
 ## CI
-GitHub Actions builds every host on each push to `main` and pushes the closures to attic over the tailnet, and the few packages that take long to build (`CACHIX_PACKAGES` in `scripts/build-hosts.sh`) to cachix, which is 5 GB (`.github/workflows/build-hosts.yml`); pull requests are built without pushing, and a push that only touches documentation builds nothing. With attic out of reach a host is still built, its slow packages go to cachix, and the run ends red. `update-flake.yml` bumps `flake.lock` every Monday (once more on Tuesday when Monday failed) and the two AppImage browsers, the Pangolin CLI and tray client, Claude Code, Claude Desktop and the VS Code extension pins every day, builds everything and opens a pull request per kind; merge it and the next switch is a download. Dependabot keeps the action pins current.
+GitHub Actions builds every host on each push to `main` and pushes the closures to attic over the tailnet, and the few packages that take long to build (`CACHIX_PACKAGES` in `scripts/build-hosts.sh`) to cachix, which is 5 GB (`.github/workflows/build-hosts.yml`); pull requests are built without pushing, and a push that only touches documentation builds nothing. With attic out of reach a host is still built, its slow packages go to cachix, and the run ends red. `update-flake.yml` bumps `flake.lock` and the pinned apps on a schedule (what, and on which days, is in the comment at its top), builds everything and opens a pull request per kind; merge it and the next switch is a download. Dependabot keeps the action pins current.
 
 | Repository setting | What it is |
 |---|---|
@@ -42,7 +43,7 @@ GitHub Actions builds every host on each push to `main` and pushes the closures 
 | secrets `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, optional | a Tailscale OAuth client that owns `tag:github-ci`. With it each build job joins the tailnet as a short-lived `tag:github-ci` device and reaches the machine named `attic` there; the ACL lets `tag:github-ci` reach attic on 443 only. Without it attic has to be reachable from the internet |
 | secret `CACHIX_AUTH_TOKEN` | push token for the public `celestial` cachix cache. With it the slow builds also land there, so an install or switch away from the lab downloads those and builds only the quick rest; the run warns when it is missing or a push fails |
 | setting "Allow GitHub Actions to create and approve pull requests" | Settings, Actions, General. `update-flake.yml` opens its pull requests with the workflow token |
-| variable `ATTIC_PUBLIC_URL`, optional | where CI reaches attic, default `https://attic.cl2.artesia.cloud` |
+| variable `ATTIC_PUBLIC_URL`, optional | where CI reaches attic, default `attic.server` in `caches.json` |
 
 Hosts pull from attic without a token, the cache is public to read, but its name only answers on the lab network, over the tailnet or through the Pangolin client.
 

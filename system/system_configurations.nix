@@ -6,18 +6,7 @@
 }:
 
 let
-  # Use the secrets only when this host can really decrypt them: its key must
-  # be in .sops.yaml AND secrets.yaml must have been re-encrypted for it
-  # (sops updatekeys). A key that is only listed locks the user out, because
-  # the password file never appears.
-  hostKey =
-    let
-      line = lib.findFirst (lib.hasInfix "&host_${config.networking.hostName} ") null (
-        lib.splitString "\n" (builtins.readFile ../.sops.yaml)
-      );
-    in
-    if line == null then null else lib.last (lib.splitString " " line);
-  haveHostKey = hostKey != null && lib.hasInfix hostKey (builtins.readFile ../secrets/secrets.yaml);
+  caches = lib.importJSON ../caches.json;
 in
 
 {
@@ -25,7 +14,7 @@ in
   sops = {
     age.keyFile = "/var/lib/sops-nix/key";
     # Login password, so an unattended install boots into a usable machine
-    secrets.artesia-password = lib.mkIf haveHostKey {
+    secrets.artesia-password = lib.mkIf config.host.secrets.readable {
       sopsFile = ../secrets/secrets.yaml;
       neededForUsers = true;
     };
@@ -56,6 +45,10 @@ in
     networkmanager = {
       enable = true;
     };
+    nameservers = lib.mkDefault [
+      "1.1.1.1"
+      "1.0.0.1"
+    ];
     enableIPv6 = false;
     firewall = {
       enable = true;
@@ -112,7 +105,10 @@ in
     # A host whose key cannot read the secrets yet logs in with the password
     # setup-host.sh asked for and stored next to the key.
     hashedPasswordFile =
-      if haveHostKey then config.sops.secrets.artesia-password.path else "/var/lib/sops-nix/password";
+      if config.host.secrets.readable then
+        config.sops.secrets.artesia-password.path
+      else
+        "/var/lib/sops-nix/password";
     extraGroups = [
       "networkmanager"
       "wheel"
@@ -144,12 +140,12 @@ in
         "flakes"
       ];
       substituters = [
-        "https://celestial.cachix.org"
-        "https://attic.cl2.artesia.cloud/celestial"
+        caches.cachix.url
+        "${caches.attic.server}/${caches.attic.cache}"
       ];
       trusted-public-keys = [
-        "celestial.cachix.org-1:27CYgl28WMa6OGwoAK5WrTQVKmJIIhJYvOBpapp9ETk="
-        "celestial:Ii3291OUFcJwNBkfMT3+oZn4V7yC+5XswXiWdoJ7peM="
+        caches.cachix.key
+        caches.attic.key
       ];
       # a broken cache entry costs a local build, not a failed switch,
       # and an unreachable cache costs seconds, not minutes

@@ -58,9 +58,15 @@
       system = "x86_64-linux";
       lib = nixpkgs.lib;
 
+      permit = import ./overlays/permit.nix;
+      nixpkgsConfig = channel: {
+        allowUnfree = true;
+        allowInsecurePredicate = pkg: permit.${channel}.${lib.getName pkg} or false;
+      };
+
       unstablePkgs = import unstable {
         inherit system;
-        config.allowUnfree = true;
+        config = nixpkgsConfig "unstable";
       };
 
       overlays = [
@@ -76,13 +82,19 @@
       # Hosts build their package set through the nixpkgs module below.
       pkgs = import nixpkgs {
         inherit system overlays;
-        config.allowUnfree = true;
+        config = nixpkgsConfig "stable";
       };
 
-      # Every directory under system/per_host is a host.
+      # Every directory under system/per_host is a host, and every .nix file
+      # in it is part of that host.
       hosts = lib.attrNames (
         lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./system/per_host)
       );
+      nixFilesIn =
+        dir:
+        map (file: dir + "/${file}") (
+          lib.filter (lib.hasSuffix ".nix") (lib.attrNames (builtins.readDir dir))
+        );
 
       mkHost =
         name:
@@ -96,14 +108,15 @@
             {
               nixpkgs = {
                 hostPlatform = system;
-                config.allowUnfree = true;
+                config = nixpkgsConfig "stable";
                 inherit overlays;
               };
             }
             ./system
             ./imports
-            ./system/per_host/${name}/hardware-configuration.${name}.nix
-            ./system/per_host/${name}
+          ]
+          ++ nixFilesIn ./system/per_host/${name}
+          ++ [
             {
               home-manager = {
                 useGlobalPkgs = true;
@@ -142,15 +155,18 @@
         ];
       };
 
+      # nvfetcher writes diy-packages/_sources, it is not ours to lint or format
       lintFiles = lib.fileset.toSource {
         root = ./.;
-        fileset = lib.fileset.fileFilter (
+        fileset = lib.fileset.difference (lib.fileset.fileFilter (
           file: file.hasExt "nix" || file.hasExt "sh" || file.hasExt "yml" || file.hasExt "nu"
-        ) ./.;
+        ) ./.) ./diy-packages/_sources;
       };
     in
     {
-      formatter.${system} = pkgs.nixfmt-tree;
+      formatter.${system} = pkgs.nixfmt-tree.override {
+        settings.global.excludes = [ "diy-packages/_sources/*" ];
+      };
 
       packages.${system}.installer-iso = installer.config.system.build.isoImage;
 

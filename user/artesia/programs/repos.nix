@@ -45,7 +45,7 @@ in
     };
     Service = {
       Type = "oneshot";
-      Environment = "SSH_AUTH_SOCK=%h/.bitwarden-ssh-agent.sock";
+      Environment = "SSH_AUTH_SOCK=%h/${(import ../lib/session.nix).bitwardenSshAgentSock}";
       ExecStart = lib.getExe clone;
       Restart = "on-failure";
       RestartSec = 300;

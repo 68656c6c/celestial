@@ -1,8 +1,9 @@
+{ lib, ... }:
+
 {
-  imports = [
-    ./system_configurations.nix
-    ./system_packages.nix
-    ./system_programs.nix
-    ./system_services.nix
-  ];
+  imports = map (file: ./${file}) (
+    lib.filter (name: lib.hasSuffix ".nix" name && name != "default.nix") (
+      builtins.attrNames (builtins.readDir ./.)
+    )
+  );
 }

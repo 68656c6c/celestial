@@ -5,6 +5,9 @@
   ...
 }:
 
+let
+  session = import ../lib/session.nix;
+in
 {
   programs.nushell = {
     enable = true;
@@ -16,7 +19,7 @@
       lt = "eza --tree";
       tree = "eza --tree";
     };
-    environmentVariables = {
+    environmentVariables = session.wayland // {
       # nushell does not load home.sessionVariables, so helix.defaultEditor
       # never reaches it and NixOS's EDITOR=nano wins (sops, git, ...)
       EDITOR = "hx";
@@ -24,14 +27,11 @@
       # the same values the other shells get, by name: the whole set cannot be
       # taken over, some entries use sh expansions
       inherit (config.home.sessionVariables)
-        NIXOS_OZONE_WL
         WLR_NO_HARDWARE_CURSORS
         NH_OS_FLAKE
         XCURSOR_SIZE
         ;
-      SSH_AUTH_SOCK = "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
-      QT_QPA_PLATFORM = "wayland";
-      QT_QPA_PLATFORMTHEME = "qt6ct";
+      SSH_AUTH_SOCK = "${config.home.homeDirectory}/${session.bitwardenSshAgentSock}";
       inherit (osConfig.environment.sessionVariables) SOPS_AGE_KEY_CMD;
     };
     settings = {

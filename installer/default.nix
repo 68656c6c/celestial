@@ -13,6 +13,7 @@
 let
   cfg = config.celestial.installer;
   system = pkgs.stdenv.hostPlatform.system;
+  caches = lib.importJSON ../caches.json;
 
   install = pkgs.writeShellApplication {
     name = "celestial-install";
@@ -69,14 +70,14 @@ in
       # nixos-install reads this file, not the target's settings, so the
       # CachyOS kernel for io has to be reachable from here too.
       substituters = [
-        "https://celestial.cachix.org"
-        "https://attic.cl2.artesia.cloud/celestial"
-        "https://nyx-cache.chaotic.cx/"
+        caches.cachix.url
+        "${caches.attic.server}/${caches.attic.cache}"
+        caches.nyx.url
       ];
       trusted-public-keys = [
-        "celestial:Ii3291OUFcJwNBkfMT3+oZn4V7yC+5XswXiWdoJ7peM="
-        "celestial.cachix.org-1:27CYgl28WMa6OGwoAK5WrTQVKmJIIhJYvOBpapp9ETk="
-        "nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk="
+        caches.attic.key
+        caches.cachix.key
+        caches.nyx.key
       ];
       # a cache that is down or wants a token costs seconds, not the install
       fallback = true;

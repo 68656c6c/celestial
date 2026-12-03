@@ -11,12 +11,13 @@ let
 
   inherit (import ../lib/monitors.nix { inherit lib; }) fmtRefresh resolution;
 
-  internalKeyboard = "1:1:AT_Translated_Set_2_keyboard";
+  tablet = osConfig.host.tablet;
+  camera = osConfig.host.cameraStream;
 
   # Waybar button: internal keyboard on/off. Off also enables the on-screen
-  # keyboard: squeekboard (nymphe) watches this GNOME accessibility key and
-  # pops up on text fields while it is true. The Flex does not report its fold
-  # to the OS, so this button is tablet mode.
+  # keyboard: squeekboard (host.tablet) watches this GNOME accessibility key
+  # and pops up on text fields while it is true. The Flex does not report its
+  # fold to the OS, so this button is tablet mode.
   swayKeyboard = pkgs.writeShellApplication {
     name = "sway-keyboard";
     runtimeInputs = [
@@ -24,8 +25,8 @@ let
       pkgs.dconf
     ];
     text = ''
-      [ "''${1:-}" = toggle ] && swaymsg input '${internalKeyboard}' events toggle enabled disabled >/dev/null
-      state="$(swaymsg -t get_inputs --raw | jq -r --arg id '${internalKeyboard}' \
+      [ "''${1:-}" = toggle ] && swaymsg input '${tablet.internalKeyboard}' events toggle enabled disabled >/dev/null
+      state="$(swaymsg -t get_inputs --raw | jq -r --arg id '${tablet.internalKeyboard}' \
         'map(select(.identifier == $id))[0].libinput.send_events // empty')"
       case "$state" in
         enabled)
@@ -42,27 +43,32 @@ let
   # no on-screen keyboard
   swayLock = pkgs.writeShellApplication {
     name = "sway-lock";
-    runtimeInputs = [
-      osConfig.programs.sway.package
-      pkgs.swaylock
-      pkgs.dconf
-      pkgs.procps
-    ];
-    text = ''
-      swaymsg input '${internalKeyboard}' events enabled >/dev/null 2>&1 || true
-      dconf write /org/gnome/desktop/a11y/applications/screen-keyboard-enabled false || true
-      pkill -RTMIN+8 waybar || true
-      exec swaylock -f
-    '';
+    runtimeInputs =
+      if tablet.enable then
+        [
+          osConfig.programs.sway.package
+          pkgs.swaylock
+          pkgs.dconf
+          pkgs.procps
+        ]
+      else
+        [ pkgs.swaylock ];
+    text =
+      lib.optionalString tablet.enable ''
+        swaymsg input '${tablet.internalKeyboard}' events enabled >/dev/null 2>&1 || true
+        dconf write /org/gnome/desktop/a11y/applications/screen-keyboard-enabled false || true
+        pkill -RTMIN+8 waybar || true
+      ''
+      + ''
+        exec swaylock -f
+      '';
   };
 
-  # Waybar button for the camera-stream user service (hosts that define it,
-  # nymphe today). Prints nothing elsewhere, which hides the module.
+  # Waybar button for the camera-stream user service (host.cameraStream)
   swayCamera = pkgs.writeShellApplication {
     name = "sway-camera";
     text = ''
       unit=camera-stream.service
-      systemctl --user cat "$unit" >/dev/null 2>&1 || exit 0
       if [ "''${1:-}" = toggle ]; then
         if systemctl --user is-active --quiet "$unit"; then
           systemctl --user stop "$unit"
@@ -101,6 +107,23 @@ let
       esac
     '';
   };
+
+  modulesRight = [
+    "tray"
+  ]
+  ++ lib.optional tablet.enable "custom/keyboard"
+  ++ [ "custom/rotate" ]
+  ++ lib.optional camera.enable "custom/camera"
+  ++ [
+    "wireplumber"
+    "backlight"
+    "custom/nightlight"
+    "power-profiles-daemon"
+    "battery"
+  ];
+
+  # CSS id of a waybar module: custom/keyboard is #custom-keyboard
+  cssId = name: "#${lib.replaceStrings [ "/" ] [ "-" ] name}";
 in
 
 lib.mkIf osConfig.programs.sway.enable {
@@ -149,7 +172,11 @@ lib.mkIf osConfig.programs.sway.enable {
 
       startup = [
         { command = "nm-applet --indicator"; }
-        { command = "pangolin-client --autostart"; }
+        {
+          command =
+            lib.optionalString (!config.wayland.windowManager.sway.xwayland) "env GDK_BACKEND=wayland "
+            + "pangolin-client --autostart";
+        }
         { command = lib.getExe pkgs.mako; }
         {
           command = "${pkgs.pantheon.pantheon-agent-polkit}/libexec/policykit-1-pantheon/io.elementary.desktop.agent-polkit";
@@ -278,17 +305,7 @@ lib.mkIf osConfig.programs.sway.enable {
         "sway/workspaces"
       ];
       modules-center = [ "clock" ];
-      modules-right = [
-        "tray"
-        "custom/keyboard"
-        "custom/rotate"
-        "custom/camera"
-        "wireplumber"
-        "backlight"
-        "custom/nightlight"
-        "power-profiles-daemon"
-        "battery"
-      ];
+      modules-right = modulesRight;
 
       "custom/launcher" = {
         format = "󰀻";
@@ -302,21 +319,6 @@ lib.mkIf osConfig.programs.sway.enable {
       };
 
       tray.spacing = 8;
-
-      "custom/keyboard" = {
-        exec = lib.getExe swayKeyboard;
-        return-type = "json";
-        interval = "once";
-        signal = 8; # sway-lock switches the keyboard back on
-        on-click = "${lib.getExe swayKeyboard} toggle";
-      };
-
-      "custom/camera" = {
-        exec = lib.getExe swayCamera;
-        return-type = "json";
-        interval = 5;
-        on-click = "${lib.getExe swayCamera} toggle";
-      };
 
       "custom/rotate" = {
         exec = lib.getExe swayRotate;
@@ -383,6 +385,23 @@ lib.mkIf osConfig.programs.sway.enable {
           critical = 10;
         };
       };
+    }
+    // lib.optionalAttrs tablet.enable {
+      "custom/keyboard" = {
+        exec = lib.getExe swayKeyboard;
+        return-type = "json";
+        interval = "once";
+        signal = 8; # sway-lock switches the keyboard back on
+        on-click = "${lib.getExe swayKeyboard} toggle";
+      };
+    }
+    // lib.optionalAttrs camera.enable {
+      "custom/camera" = {
+        exec = lib.getExe swayCamera;
+        return-type = "json";
+        interval = 5;
+        on-click = "${lib.getExe swayCamera} toggle";
+      };
     };
     style = ''
       * {
@@ -417,27 +436,20 @@ lib.mkIf osConfig.programs.sway.enable {
         color: #ff5a36;
       }
 
-      #clock,
-      #tray,
-      #custom-keyboard,
-      #custom-rotate,
-      #custom-camera,
-      #wireplumber,
-      #backlight,
-      #custom-nightlight,
-      #power-profiles-daemon,
-      #battery {
+      ${lib.concatMapStringsSep ",\n" cssId ([ "clock" ] ++ modulesRight)} {
         padding: 0 10px;
       }
+      ${lib.optionalString tablet.enable ''
 
-      #custom-keyboard.off {
-        color: #ffb347;
-      }
+        #custom-keyboard.off {
+          color: #ffb347;
+        }
+      ''}${lib.optionalString camera.enable ''
 
-      #custom-camera.on {
-        color: #ff5555;
-      }
-
+        #custom-camera.on {
+          color: #ff5555;
+        }
+      ''}
       #custom-rotate.rotated {
         color: #ffb347;
       }
