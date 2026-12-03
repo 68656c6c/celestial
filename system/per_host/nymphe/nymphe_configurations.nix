@@ -19,6 +19,7 @@
   services.tlp.settings.STOP_CHARGE_THRESH_BAT0 = 0;
   host.fastboot.enable = true;
   host.upgrade.enable = true;
+  host.bootsplash.enable = true;
   host.gpu = "intel";
   host.tablet.enable = true;
   host.cameraStream.enable = true;
