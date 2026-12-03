@@ -58,9 +58,15 @@
       system = "x86_64-linux";
       lib = nixpkgs.lib;
 
+      permit = import ./overlays/permit.nix;
+      nixpkgsConfig = channel: {
+        allowUnfree = true;
+        allowInsecurePredicate = pkg: permit.${channel}.${lib.getName pkg} or false;
+      };
+
       unstablePkgs = import unstable {
         inherit system;
-        config.allowUnfree = true;
+        config = nixpkgsConfig "unstable";
       };
 
       overlays = [
@@ -76,7 +82,7 @@
       # Hosts build their package set through the nixpkgs module below.
       pkgs = import nixpkgs {
         inherit system overlays;
-        config.allowUnfree = true;
+        config = nixpkgsConfig "stable";
       };
 
       # Every directory under system/per_host is a host, and every .nix file
@@ -102,7 +108,7 @@
             {
               nixpkgs = {
                 hostPlatform = system;
-                config.allowUnfree = true;
+                config = nixpkgsConfig "stable";
                 inherit overlays;
               };
             }

@@ -61,4 +61,5 @@ in
     });
   ghostty = unstable.ghostty;
   openmw = unstable.openmw;
+  openclaw = unstable.openclaw;
 }
