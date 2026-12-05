@@ -8,10 +8,10 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.335";
+    version = "2.1.336";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.335/linux-x64/claude.zst";
-      sha256 = "sha256-5ywPcrHjV942TjEkkNtVXRuCgYzb5zBIQrnr242SFDw=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.336/linux-x64/claude.zst";
+      sha256 = "sha256-es/1CH0rZDrRUAU/rXEr6FyqMKCbbxQGZKFQvfl+KQk=";
     };
   };
   claude-desktop = {
@@ -24,10 +24,10 @@
   };
   helium = {
     pname = "helium";
-    version = "0.22.5.1";
+    version = "0.22.6.1";
     src = fetchurl {
-      url = "https://github.com/imputnet/helium-linux/releases/download/0.22.5.1/helium-0.22.5.1-x86_64.AppImage";
-      sha256 = "sha256-l1vGVHSlvx1BDDa50OkUEjy+ZgkwQ8Ho213IaNNiOVU=";
+      url = "https://github.com/imputnet/helium-linux/releases/download/0.22.6.1/helium-0.22.6.1-x86_64.AppImage";
+      sha256 = "sha256-igTIFI/5VN06p2iy7KFdnikytov88cV7QGQebXlBcM8=";
     };
   };
   pangolin-cli = {
@@ -43,10 +43,10 @@
   };
   pangolin-client = {
     pname = "pangolin-client";
-    version = "0.2.0";
+    version = "0.3.0";
     src = fetchurl {
-      url = "https://github.com/fosrl/windows-linux/releases/download/linux-0.2.0/pangolin-client-amd64-0.2.0.tar.gz";
-      sha256 = "sha256-CvLaiaFyS5GrQ9nDyWkRx2l3sXO3Cl2mDhHb6UuAIxU=";
+      url = "https://github.com/fosrl/windows-linux/releases/download/linux-0.3.0/pangolin-client-amd64-0.3.0.tar.gz";
+      sha256 = "sha256-+kBEzdVV+AYO+ESoME1F0fsHrU7W8pqtwH7rGNG+AAg=";
     };
   };
   zen-browser = {

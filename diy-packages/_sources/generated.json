@@ -8,11 +8,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-5ywPcrHjV942TjEkkNtVXRuCgYzb5zBIQrnr242SFDw=",
+            "sha256": "sha256-es/1CH0rZDrRUAU/rXEr6FyqMKCbbxQGZKFQvfl+KQk=",
             "type": "url",
-            "url": "https://downloads.claude.ai/claude-code-releases/2.1.335/linux-x64/claude.zst"
+            "url": "https://downloads.claude.ai/claude-code-releases/2.1.336/linux-x64/claude.zst"
         },
-        "version": "2.1.335"
+        "version": "2.1.336"
     },
     "claude-desktop": {
         "cargoLock": null,
@@ -38,11 +38,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-l1vGVHSlvx1BDDa50OkUEjy+ZgkwQ8Ho213IaNNiOVU=",
+            "sha256": "sha256-igTIFI/5VN06p2iy7KFdnikytov88cV7QGQebXlBcM8=",
             "type": "url",
-            "url": "https://github.com/imputnet/helium-linux/releases/download/0.22.5.1/helium-0.22.5.1-x86_64.AppImage"
+            "url": "https://github.com/imputnet/helium-linux/releases/download/0.22.6.1/helium-0.22.6.1-x86_64.AppImage"
         },
-        "version": "0.22.5.1"
+        "version": "0.22.6.1"
     },
     "pangolin-cli": {
         "cargoLock": null,
@@ -74,11 +74,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-CvLaiaFyS5GrQ9nDyWkRx2l3sXO3Cl2mDhHb6UuAIxU=",
+            "sha256": "sha256-+kBEzdVV+AYO+ESoME1F0fsHrU7W8pqtwH7rGNG+AAg=",
             "type": "url",
-            "url": "https://github.com/fosrl/windows-linux/releases/download/linux-0.2.0/pangolin-client-amd64-0.2.0.tar.gz"
+            "url": "https://github.com/fosrl/windows-linux/releases/download/linux-0.3.0/pangolin-client-amd64-0.3.0.tar.gz"
         },
-        "version": "0.2.0"
+        "version": "0.3.0"
     },
     "zen-browser": {
         "cargoLock": null,
