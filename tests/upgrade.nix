@@ -125,7 +125,8 @@ in
       with subtest("upgrade takes main over it, wheel needs no password"):
           machine.fail("su bob -c 'systemctl start celestial-upgrade-now.service'")
           assert profile() == booted
-          machine.succeed("su alice -c 'systemctl start celestial-upgrade-now.service'")
+          # the command `upgrade` runs, showing the log while the service runs
+          assert "now on main" in machine.succeed("su alice -c celestial-upgrade-now")
           assert profile() == next
 
       with subtest("a followed generation moves with main"):
