@@ -11,6 +11,7 @@
 #   sudo blind-bios.sh edit     Above 4G decoding and ReBAR off in that copy;
 #                               next boot: load it, copy Setup again, reset
 #   sudo blind-bios.sh check    did the BIOS take it
+#   sudo blind-bios.sh status   boot entries, files on the ESP, the shell's log
 #   sudo blind-bios.sh clean    remove the shell, its scripts and boot entry
 #
 # Offsets from IFRExtractor over the Setup module of BIOS 3645; another
@@ -87,6 +88,7 @@ for %i in 0 1 2 3 4 5 6 7 8 9
   endif
 endfor
 cd \EFI\blind-bios
+echo shell ran >a run.log
 EOF
     cat
     echo "reset"
@@ -117,7 +119,7 @@ case "${1:-}" in
     install -m 0644 "$(nix build --no-link --print-out-paths nixpkgs#edk2-uefi-shell)/shell.efi" "$DIR/shellx64.efi"
     rm -f "$DIR"/setup-*.bin "$DIR"/*.log
     write_nsh <<EOF
-dmpstore Setup -guid $GUID -s setup-before.bin
+dmpstore Setup -guid $GUID -s setup-before.bin >a run.log
 EOF
     boot_shell_next
     echo "Reboot now. Back in NixOS: sudo blind-bios.sh edit"
@@ -144,7 +146,7 @@ EOF
     cmp -l "$DIR/setup-before.bin" "$DIR/setup-after.bin" || true
     write_nsh <<EOF
 dmpstore -l setup-after.bin >a load.log
-dmpstore Setup -guid $GUID -s setup-check.bin
+dmpstore Setup -guid $GUID -s setup-check.bin >a run.log
 EOF
     boot_shell_next
     echo "A copy of the original is in /root/blind-bios-setup-before.bin."
@@ -162,6 +164,12 @@ EOF
       echo "Not taken as written: the BIOS may lock Setup. Nothing else changed."
     fi
     ;;
+  status)
+    tools
+    efibootmgr | grep -E "^Boot(Current|Next|Order)|$LABEL" || true
+    ls -l "$DIR" 2>/dev/null || echo "no $DIR"
+    [ ! -e "$DIR/run.log" ] || { echo "the shell said:"; tr -d "\r\000" <"$DIR/run.log"; }
+    ;;
   clean)
     tools
     entries="$(efibootmgr)"
@@ -171,7 +179,7 @@ EOF
     echo "shell, scripts and boot entry removed; /root/blind-bios-setup-before.bin stays"
     ;;
   *)
-    sed -n '2,17p' "$0"
+    sed -n '2,18p' "$0"
     exit 1
     ;;
 esac
