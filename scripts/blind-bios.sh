@@ -153,7 +153,7 @@ EOF
     echo "bytes that differ (offset, before, after):"
     cmp -l "$DIR/setup-before.bin" "$DIR/setup-after.bin" || true
     write_nsh <<EOF
-dmpstore -l setup-after.bin >a load.log
+dmpstore Setup -guid $GUID -l setup-after.bin >a load.log
 dmpstore Setup -guid $GUID -s setup-check.bin >>a run.log
 EOF
     boot_shell_next
