@@ -176,5 +176,16 @@ in
           main_is(next)
           assert "now on main" in auto()
           assert profile() == next
+
+      with subtest("an hourly run with nothing new says nothing"):
+          machine.succeed("systemctl cat celestial-upgrade.timer | grep -x OnCalendar=hourly")
+          assert "notifying: System updated" in machine.succeed("journalctl -u celestial-upgrade.service --output cat")
+          for _ in range(2):
+              out = auto()
+              assert "already on main" in out and "notifying" not in out, out
+          # a commit that leaves this host's system as it is
+          machine.succeed("git -C /srv/repo commit -q --allow-empty -m docs")
+          out = auto()
+          assert "already on main" in out and "notifying" not in out, out
     '';
 }
