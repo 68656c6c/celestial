@@ -69,18 +69,9 @@ export def deploy [message: string] {
 # Put this machine, or another one over tailscale ssh, on what CI built for
 # main, now. Also over a generation made by hand.
 export def upgrade [host?: string] {
-  let unit = "celestial-upgrade-now.service"
-  let started = if $host == null {
-    systemctl start $unit | complete
-  } else {
-    ssh $host systemctl start $unit | complete
-  }
-  if $host == null {
-    journalctl --unit $unit -I --output cat --no-pager
-  } else {
-    ssh $host journalctl --unit $unit -I --output cat --no-pager
-  }
-  if $started.exit_code != 0 {
+  try {
+    if $host == null { ^celestial-upgrade-now } else { ^ssh $host celestial-upgrade-now }
+  } catch {
     error make --unspanned { msg: "not upgraded" }
   }
 }
