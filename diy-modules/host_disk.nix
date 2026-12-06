@@ -65,9 +65,6 @@ in
     };
     host.laptop.onAC = lib.mkIf (cfg.layout == "btrfs") { "btrfs-scrub--" = "btrfs scrub"; };
 
-    # crypttab options (the TPM unlock) need the systemd initrd
-    boot.initrd.systemd.enable = lib.mkIf cfg.encrypt true;
-
     # Switching an unencrypted install to this leaves a system that waits, on
     # the next boot, for a LUKS volume that is not there
     system.preSwitchChecks.encryptedRoot = lib.mkIf cfg.encrypt ''

@@ -11,6 +11,8 @@ in
 {
   programs.nushell = {
     enable = true;
+    # what nushell needs of home.sessionVariables is passed on below, by hand
+    loadSessionVariables = false;
     shellAliases = {
       la = "eza -la";
       ll = "eza -l";

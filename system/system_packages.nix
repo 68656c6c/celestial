@@ -45,7 +45,7 @@ in
     usbutils # lsusb
     p7zip
     anki-bin
-    libreoffice-fresh
+    libreoffice
     vesktop
     gparted
     ntfs3g

@@ -41,7 +41,6 @@ in
 
       # Keep the text off the animation. It is all still there behind Esc.
       consoleLogLevel = 3;
-      initrd.verbose = false;
       kernelParams = [
         "quiet"
         "udev.log_level=3"

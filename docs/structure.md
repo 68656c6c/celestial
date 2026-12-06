@@ -17,7 +17,7 @@ flowchart TD
     flake --> hosts --> mkHost
 
     subgraph pkgset["Package set"]
-        nixpkgs["nixpkgs stable 26.05"]
+        nixpkgs["nixpkgs stable 26.11"]
         overlays["overlays/<br/>newer versions of selected apps<br/>+ diy-packages/ as pkgs.diy"]
         millennium["Millennium overlay<br/>Steam plugin loader"]
         nixpkgs --> overlays --> millennium
@@ -63,7 +63,7 @@ flowchart TD
 | io | desktop | niri | NVIDIA, three monitors, CachyOS LTS kernel, Sunshine, label printer, VM and media tools, ext4, dual boot with Windows |
 | ganymedes | laptop | niri and sway | Intel with the GTX 970M on PRIME offload, patched speaker wiring |
 | nymphe | laptop | sway | the light one: no xwayland, no game launchers, foot, tablet mode (`host.tablet`), webcam stream for OBS (`host.cameraStream`) |
-| aphrodite | laptop | niri, Umbriel on trial | encrypted disk on the TPM, Secure Boot, fingerprint unlock, Mullvad, boot animation |
+| aphrodite | laptop | niri, Umbriel on trial | encrypted disk on the TPM, Secure Boot, fingerprint unlock, boot animation |
 
 **`diy-modules/`** defines the `host.*` options the per-host files fill in. Machine facts (`host.monitors`, `host.cursor`, `host.dmi`, `host.disk`, `host.gpu`) are stated once per host and read back elsewhere: the niri and sway configs write their output blocks from `host.monitors`, disko takes its layout from `host.disk`, the installer finds the host by `host.dmi`. Feature switches (`host.laptop`, `host.fastboot`, `host.secureboot`, `host.bootsplash`, `host.gaming`, `host.upgrade`, `host.tablet`, `host.cameraStream`) bundle several settings behind one option; sway's waybar only shows the tablet and camera buttons where those two are on. `pangolin_client.nix` has no option and is on everywhere. `host_backup.nix`, `host_atuin.nix` and `host_github.nix` have no option either: each switches on once `secrets.yaml` holds its secret, which it asks `host.secrets.has "<name>"`; the secret it wants is in its top comment. `host_secrets.nix` provides that, and `host.secrets.readable`, true only when this host's key can really decrypt the file.
 
