@@ -4,8 +4,8 @@
 # Above 4G decoding were on with its GTX 970.
 #
 # The BIOS keeps its settings in the "Setup" variable, which only exists
-# before an OS starts. The EDK2 shell runs there: started once through
-# BootNext, it runs startup.nsh from the ESP by itself and resets.
+# before an OS starts. The EDK2 shell runs there: started once from
+# systemd-boot, it runs startup.nsh from the ESP by itself and resets.
 #
 #   sudo blind-bios.sh dump     next boot: copy Setup to the ESP, reset
 #   sudo blind-bios.sh edit     Above 4G decoding and ReBAR off in that copy;
@@ -29,6 +29,7 @@ BIOS=3645
 LABEL="Blind BIOS shell"
 ESP=/boot
 DIR=$ESP/EFI/blind-bios
+ENTRY=blind-bios.conf
 
 [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
 [ "$(cat /sys/class/dmi/id/board_name)" = "$BOARD" ] && [ "$(cat /sys/class/dmi/id/bios_version)" = "$BIOS" ] || {
@@ -97,20 +98,21 @@ EOF
   } | sed 's/$/\r/' >"$DIR/startup.nsh"
 }
 
+# The firmware's own BootNext does not start it on this board, so systemd-boot
+# does: a loader entry, picked once.
 boot_shell_next() {
-  local entries n part disk
+  printf 'title %s\nefi /EFI/blind-bios/shellx64.efi\nsort-key zzz-blind-bios\n' "$LABEL" \
+    >"$ESP/loader/entries/$ENTRY"
+  bootctl set-oneshot "$ENTRY"
+  echo "Next boot starts the shell once, through systemd-boot, then it resets into the normal boot."
+}
+
+# the firmware entry of the first version of this script
+drop_firmware_entry() {
+  local entries n
   entries="$(efibootmgr)"
   n="$(sed -n "s/^Boot\([0-9A-F]\{4\}\)\*\{0,1\} $LABEL\b.*/\1/p" <<<"$entries" | head -1)"
-  if [ -z "$n" ]; then
-    part="$(readlink -f "$(findmnt -no SOURCE -t vfat $ESP)")"
-    disk="/dev/$(lsblk -no PKNAME "$part")"
-    efibootmgr -q -C -d "$disk" -p "$(cat "/sys/class/block/$(basename "$part")/partition")" \
-      -L "$LABEL" -l '\EFI\blind-bios\shellx64.efi'
-    entries="$(efibootmgr)"
-    n="$(sed -n "s/^Boot\([0-9A-F]\{4\}\)\*\{0,1\} $LABEL\b.*/\1/p" <<<"$entries" | head -1)"
-  fi
-  efibootmgr -q -n "$n"
-  echo "Next boot starts the shell once (Boot$n), then it resets into the normal boot."
+  [ -z "$n" ] || efibootmgr -q -b "$n" -B
 }
 
 case "${1:-}" in
@@ -120,6 +122,7 @@ case "${1:-}" in
     mkdir -p "$DIR"
     install -m 0644 "$(nix build --no-link --print-out-paths nixpkgs#edk2-uefi-shell)/shell.efi" "$DIR/shellx64.efi"
     rm -f "$DIR"/setup-*.bin "$DIR"/*.log
+    drop_firmware_entry
     write_nsh <<EOF
 dmpstore Setup -guid $GUID -s setup-before.bin >>a run.log
 EOF
@@ -169,15 +172,15 @@ EOF
   status)
     tools
     efibootmgr | grep -E "^Boot(Current|Next|Order)|$LABEL" || true
+    echo "systemd-boot, next boot only: $(tail -c +5 /sys/firmware/efi/efivars/LoaderEntryOneShot-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f 2>/dev/null | tr -d "\000" || true)"
+    ls -l "$ESP/loader/entries/$ENTRY" 2>/dev/null || true
     ls -l "$DIR" 2>/dev/null || echo "no $DIR"
     [ ! -e "$DIR/run.log" ] || { echo "the shell said:"; tr -d "\r\000" <"$DIR/run.log"; }
     ;;
   clean)
     tools
-    entries="$(efibootmgr)"
-    n="$(sed -n "s/^Boot\([0-9A-F]\{4\}\)\*\{0,1\} $LABEL\b.*/\1/p" <<<"$entries" | head -1)"
-    [ -z "$n" ] || efibootmgr -q -b "$n" -B
-    rm -rf "$DIR"
+    drop_firmware_entry
+    rm -rf "$DIR" "$ESP/loader/entries/$ENTRY"
     echo "shell, scripts and boot entry removed; /root/blind-bios-setup-before.bin stays"
     ;;
   *)
