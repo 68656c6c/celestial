@@ -16,7 +16,9 @@ LINUX="Linux Boot Manager"
 FALLBACK="Old ESP"
 
 [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
-for t in sgdisk mkfs.vfat efibootmgr; do
+needs=(efibootmgr)
+[ "${1:-}" != move ] || needs+=(sgdisk mkfs.vfat)
+for t in "${needs[@]}"; do
   command -v "$t" >/dev/null || {
     echo "missing $t: nix shell nixpkgs#gptfdisk nixpkgs#dosfstools nixpkgs#efibootmgr -c sudo $0 $*" >&2
     exit 1
