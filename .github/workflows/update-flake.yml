@@ -4,9 +4,11 @@ name: update-flake
 # update/flake-lock. Every day: the apps in diy-packages/nvfetcher.toml and
 # the VS Code extension pins, on update/browsers from Tuesday to Sunday. Every host is built and
 # cached before a pull request exists or moves: the commit is built on
-# <branch>-candidate and only then becomes the branch, so an open PR is known
-# good. No PR means the build failed. The build is called from here on
-# purpose: a push made with GITHUB_TOKEN never triggers other workflows.
+# <branch>-candidate and only then becomes the branch and a PR, which is
+# merged straight away: the hosts pick it up within the hour. No PR means the
+# build failed, an open one that it did not merge cleanly. The build is called
+# from here on purpose: a push made with GITHUB_TOKEN never triggers other
+# workflows.
 
 on:
   schedule:
@@ -21,6 +23,8 @@ on:
         options: [all, flake, browsers]
 
 permissions:
+  # actions: to start main's builds after the merge
+  actions: write
   contents: write
   pull-requests: write
 
@@ -203,3 +207,29 @@ jobs:
             gh pr create --head "$BRANCH" --base main --title "$TITLE" --body "$body"
           fi
           git push origin --delete "$BRANCH-candidate"
+
+      # Built, so merged. A merge made with GITHUB_TOKEN starts no push
+      # workflow: main's builds are started by hand, and find every host of
+      # an unmoved main already cached. A conflict leaves the PR open.
+      - name: Merge it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.update.outputs.branch }}
+        run: |
+          pr="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq ".[0].number")"
+          [ -n "$pr" ] || { echo "::error::no open pull request for $BRANCH"; exit 1; }
+          merged=""
+          # GitHub works out whether a new PR can be merged a little later
+          for try in 1 2 3 4 5 6; do
+            if gh pr merge "$pr" --merge; then merged=1; break; fi
+            [ "$try" = 6 ] || sleep 20
+          done
+          if [ -z "$merged" ]; then
+            echo "::warning::pull request #$pr could not be merged, it waits for a hand"
+            exit 0
+          fi
+          git push origin --delete "$BRANCH" || true
+          gh workflow run build-hosts.yml --ref main
+          if [ "$BRANCH" = update/flake-lock ]; then
+            gh workflow run installer.yml --ref main
+          fi
