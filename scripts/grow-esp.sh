@@ -39,16 +39,21 @@ case "${1:-}" in
     [ "/dev/$(lsblk -no PKNAME "$esp")" = "$disk" ] || { echo "ESP and swap on different disks" >&2; exit 1; }
     sn=$(num "$swap") en=$(num "$esp")
     sys=/sys/class/block/$(basename "$swap")
-    start=$(cat "$sys/start") sectors=$(cat "$sys/size")
-    # swap must be the last partition: the new one goes behind it
-    for p in /sys/class/block/"$(basename "$disk")"*/start; do
-      [ "$(cat "$p")" -le "$start" ] || { echo "a partition lies behind swap: $(dirname "$p")" >&2; exit 1; }
-    done
-    swap_mib=$((sectors * 512 / 1048576 - esp_mib - 1))
-    [ "$swap_mib" -ge 1024 ] || { echo "swap is too small to give up $size" >&2; exit 1; }
-    used_kib=$(awk -v s="$swap" '$1 == s { print $4 }' /proc/swaps)
-    free_kib=$(awk '/^MemAvailable:/ { print $2 }' /proc/meminfo)
-    [ "${used_kib:-0}" -lt $((free_kib / 2)) ] || { echo "too much in swap to turn it off now" >&2; exit 1; }
+    # a run that stopped after partitioning carries on from there
+    resume=0
+    [ ! -e "/dev/disk/by-partlabel/$ESP_LABEL-new" ] || resume=1
+    if [ "$resume" = 0 ]; then
+      start=$(cat "$sys/start") sectors=$(cat "$sys/size")
+      # swap must be the last partition: the new one goes behind it
+      for p in /sys/class/block/"$(basename "$disk")"*/start; do
+        [ "$(cat "$p")" -le "$start" ] || { echo "a partition lies behind swap: $(dirname "$p")" >&2; exit 1; }
+      done
+      swap_mib=$((sectors * 512 / 1048576 - esp_mib - 1))
+      [ "$swap_mib" -ge 1024 ] || { echo "swap is too small to give up $size" >&2; exit 1; }
+      used_kib=$(awk -v s="$swap" '$1 == s { print $4 }' /proc/swaps)
+      free_kib=$(awk '/^MemAvailable:/ { print $2 }' /proc/meminfo)
+      [ "${used_kib:-0}" -lt $((free_kib / 2)) ] || { echo "too much in swap to turn it off now" >&2; exit 1; }
+    fi
     # everything that could refuse, before anything changes
     [ "$(cat "/sys/block/$(basename "$disk")/queue/logical_block_size")" = 512 ] || { echo "not 512-byte sectors: sysfs and sgdisk would count apart" >&2; exit 1; }
     ls /boot >/dev/null # an automounted ESP mounts on use
@@ -58,21 +63,30 @@ case "${1:-}" in
     entries="$(efibootmgr)"
     [ "$(grep -c "^Boot[0-9A-F]\{4\}\*\{0,1\} $LINUX\b" <<<"$entries")" = 1 ] || { echo "not exactly one \"$LINUX\" firmware entry" >&2; exit 1; }
     old=$(entry "$LINUX" "$entries")
-    new=$(($(sgdisk -p "$disk" | awk '/^ +[0-9]+ / { n = $1 } END { print n }') + 1))
-    echo "disk $disk: swap p$sn ${swap_mib}MiB from now on, new ESP p$new of ${esp_mib}MiB behind it, old ESP p$en stays"
 
-    swapoff "$swap"
-    sgdisk -d "$sn" -n "$sn:$start:+${swap_mib}M" -t "$sn:8200" -c "$sn:$SWAP_LABEL" \
-      -n "$new:0:0" -t "$new:EF00" -c "$new:$ESP_LABEL-new" "$disk" >/dev/null
-    partx -u "$disk" || true
-    partx -a "$disk" 2>/dev/null || true
-    udevadm settle
+    if [ "$resume" = 0 ]; then
+      new=$(($(sgdisk -p "$disk" | awk '/^ +[0-9]+ / { n = $1 } END { print n }') + 1))
+      echo "disk $disk: swap p$sn ${swap_mib}MiB from now on, new ESP p$new of ${esp_mib}MiB behind it, old ESP p$en stays"
+      swapoff "$swap"
+      sgdisk -d "$sn" -n "$sn:$start:+${swap_mib}M" -t "$sn:8200" -c "$sn:$SWAP_LABEL" \
+        -n "$new:0:0" -t "$new:EF00" -c "$new:$ESP_LABEL-new" "$disk" >/dev/null
+      partx -u "$disk" || true
+      partx -a "$disk" 2>/dev/null || true
+      udevadm settle
+    else
+      echo "the partitions are made already, carrying on from there"
+    fi
     newp=$(part "$ESP_LABEL-new")
     [ -b "$newp" ] || { echo "the kernel does not see the new partition: stop here, swap is off and the table is changed" >&2; exit 1; }
-    [ "$(cat "$sys/size")" = $((swap_mib * 2048)) ] || { echo "the kernel still has the old swap size: stop here, swap is off" >&2; exit 1; }
-    mkswap -q -L swap "$swap"
-    udevadm settle
-    swapon "$swap"
+    new=$(num "$newp")
+    # sgdisk may end swap a few sectors short, so the next partition is aligned
+    gpt_size=$(sgdisk -i "$sn" "$disk" | awk '/^Partition size:/ { print $3 }')
+    [ "$(cat "$sys/size")" = "$gpt_size" ] || { echo "the kernel's swap size ($(cat "$sys/size")) is not the table's ($gpt_size): stop here" >&2; exit 1; }
+    if ! awk -v s="$swap" '$1 == s { found = 1 } END { exit !found }' /proc/swaps; then
+      mkswap -q -L swap "$swap"
+      udevadm settle
+      swapon "$swap"
+    fi
     mkfs.vfat -F 32 -n ESP "$newp" >/dev/null
 
     tmp=$(mktemp -d)
