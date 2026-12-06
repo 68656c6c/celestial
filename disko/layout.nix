@@ -9,7 +9,7 @@
   device,
   layout ? "btrfs",
   swapSize ? "16G",
-  espSize ? "1G",
+  espSize ? "4G",
   encrypt ? false,
   passwordFile ? null,
   ...

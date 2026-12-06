@@ -37,6 +37,8 @@ in
     loader = {
       efi.canTouchEfiVariables = true;
       systemd-boot.enable = true;
+      # a kernel and initrd on the 512 MB ESP for each generation in the menu
+      systemd-boot.configurationLimit = 10;
       systemd-boot.memtest86.enable = true;
     };
   };

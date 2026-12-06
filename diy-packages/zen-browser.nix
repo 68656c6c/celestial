@@ -8,10 +8,7 @@ appimageTools.wrapType2 rec {
   pname = "zen";
   inherit (sources.zen-browser) version src;
 
-  extraBwrapArgs = [
-    "--ro-bind-try /etc/egl /etc/egl"
-    "--unsetenv GDK_BACKEND"
-  ];
+  extraBwrapArgs = [ "--unsetenv GDK_BACKEND" ];
 
   extraInstallCommands =
     let
