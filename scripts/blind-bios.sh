@@ -77,22 +77,25 @@ secure_boot_off() {
   [ "$v" != 1 ] || { echo "Secure Boot is on: the shell is not signed and would not start" >&2; exit 1; }
 }
 
-# The shell runs the startup.nsh next to itself; the loop finds this ESP among
-# the disks (Windows has its own).
+# The shell runs the startup.nsh next to itself. Nested ifs find this ESP
+# among the disks (Windows has its own) and stop at the first: a failed
+# redirect to another disk ends the whole script.
 write_nsh() {
   {
-    cat <<'EOF'
-@echo -off
-for %i in 0 1 2 3 4 5 6 7 8 9
-  echo script started, fs%i >>a fs%i:\EFI\blind-bios\run.log
-  if exist fs%i:\EFI\blind-bios\shellx64.efi then
-    fs%i:
-  endif
-endfor
+    echo "@echo -off"
+    for i in 0 1 2 3 4 5 6 7 8 9; do
+      printf '%*sif exist fs%s:\\EFI\\blind-bios\\shellx64.efi then\n%*sfs%s:\n%*selse\n' \
+        "$i" "" "$i" "$((i + 1))" "" "$i" "$i" ""
+    done
+    printf '%*secho blind-bios: no disk with \\EFI\\blind-bios\n' 10 ""
+    for i in 9 8 7 6 5 4 3 2 1 0; do
+      printf '%*sendif\n' "$i" ""
+    done
+    cat <<'NSH'
 cd \EFI\blind-bios
+echo shell ran >>a run.log
 cd >>a run.log
-map >>a run.log
-EOF
+NSH
     cat
     echo "reset"
   } | sed 's/$/\r/' >"$DIR/startup.nsh"
