@@ -40,6 +40,12 @@
       url = "github:probeldev/niri-float-sticky";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # CachyOS's signed EAC kernel, its signed modules and systemd-boot, as
+    # pkgs.cachyosKernels (host.eac). Their nixpkgs is not used.
+    cachyos-kernel = {
+      url = "github:xddxdd/nix-cachyos-kernel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Every extension on the VS Code Marketplace, as pkgs.nix-vscode-extensions
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
@@ -76,6 +82,7 @@
         })
         inputs.millennium.overlays.default
         inputs.nix-vscode-extensions.overlays.default
+        inputs.cachyos-kernel.overlays.default
       ];
 
       # Only for the flake's own outputs (packages, checks, formatter).
