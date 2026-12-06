@@ -13,7 +13,8 @@
 #
 # This host's own system stays as it is. Next to it, the same configuration on
 # CachyOS's kernel gets an entry of its own on the ESP, started only through
-# CachyOS's signed systemd-boot from its own firmware entry: `reboot-eac`.
+# CachyOS's signed systemd-boot from its own firmware entry, first in the
+# boot order for one boot: `reboot-eac`.
 
 let
   cfg = config.host.eac;
@@ -34,6 +35,32 @@ let
     "sysctl.kernel.kexec_load_disabled=1"
   ];
 
+  # This board passes over BootNext for an entry outside BootOrder (Windows'
+  # entry, inside it, works), so reboot-eac puts the EAC entry first in the
+  # order instead, and every boot, either system, takes it out again.
+  bootOrder = pkgs.writeShellApplication {
+    name = "eac-boot-order";
+    runtimeInputs = with pkgs; [
+      efibootmgr
+      gawk
+      gnused
+      coreutils
+    ];
+    text = ''
+      # whole, not piped into sed: an early hang-up would fail the pipe
+      entries="$(efibootmgr)"
+      n="$(sed -n 's/^Boot\([0-9A-F]\{4\}\)\*\{0,1\} ${label}\b.*/\1/p' <<<"$entries" | head -1)"
+      [ -n "$n" ] || { echo "no \"${label}\" firmware entry" >&2; exit 1; }
+      order="$(sed -n 's/^BootOrder: //p' <<<"$entries")"
+      rest="$(tr ',' '\n' <<<"$order" | awk -v n="$n" 'NF && $0 != n' | paste -sd,)"
+      case "''${1:-}" in
+        first) new="$n''${rest:+,$rest}" ;;
+        *) new="$rest" ;;
+      esac
+      [ -z "$new" ] || [ "$new" = "$order" ] || efibootmgr -q -o "$new"
+    '';
+  };
+
   eac =
     (extendModules {
       modules = [
@@ -47,6 +74,14 @@ let
               lib.filter (p: !lib.hasPrefix "lsm=" p) outer.boot.kernelParams ++ eacParams
             );
             boot.kernel.sysctl."kernel.kexec_load_disabled" = 1;
+            systemd.services.eac-boot-order = {
+              description = "The EAC entry out of the firmware's boot order again";
+              wantedBy = [ "multi-user.target" ];
+              serviceConfig = {
+                Type = "oneshot";
+                ExecStart = lib.getExe bootOrder;
+              };
+            };
             assertions = [
               {
                 # under module.sig_enforce only CachyOS's signed modules load
@@ -111,11 +146,12 @@ let
         # vfat: under an automount findmnt also lists the autofs entry
         part="$(readlink -f "$(findmnt -no SOURCE -t vfat ${esp})")"
         disk="/dev/$(lsblk -no PKNAME "$part")"
-        # -C: not in BootOrder, only ever reached through BootNext
+        # -C: not in BootOrder until reboot-eac puts it there
         efibootmgr -q -C -d "$disk" -p "$(cat "/sys/class/block/$(basename "$part")/partition")" \
           -L "${label}" -l '\EFI\cachyos-eac\systemd-bootx64.efi'
         echo "firmware entry \"${label}\" created"
       fi
+      ${lib.getExe bootOrder}
     '';
   };
 
@@ -130,11 +166,9 @@ let
     text = ''
       ${lib.getExe install}
       [ -e ${esp}/loader/entries/${entry} ] || { echo "no EAC entry on the ESP" >&2; exit 1; }
-      n="$(efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\*\{0,1\} ${label}\b.*/\1/p' | head -1)"
-      [ -n "$n" ] || { echo "no \"${label}\" firmware entry" >&2; exit 1; }
       # CachyOS's systemd-boot reads the same loader.conf: this picks its entry
       bootctl set-oneshot ${entry}
-      efibootmgr -q -n "$n"
+      ${lib.getExe bootOrder} first
     '';
   };
 in
