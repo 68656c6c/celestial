@@ -34,10 +34,16 @@ in
       # Plymouth will not draw on the firmware framebuffer, it waits for the
       # real graphics driver. Loaded from the root disk that is seconds into
       # the boot, with the vendor logo sitting there until then, so load it
-      # in the initrd. (nvidia has no such driver to load early.)
+      # in the initrd. nvidia's framebuffer is nvidia-drm's fbdev, which the
+      # nvidia module turns on.
       initrd.kernelModules =
         lib.optional (config.host.gpu == "intel") "i915"
-        ++ lib.optional (config.host.gpu == "amd") "amdgpu";
+        ++ lib.optional (config.host.gpu == "amd") "amdgpu"
+        ++ lib.optionals (config.host.gpu == "nvidia") [
+          "nvidia"
+          "nvidia_modeset"
+          "nvidia_drm"
+        ];
 
       # Keep the text off the animation. It is all still there behind Esc.
       consoleLogLevel = 3;
