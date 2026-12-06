@@ -29,6 +29,7 @@ in
     boot.lanzaboote = {
       enable = true;
       pkiBundle = "/var/lib/sbctl";
+      inherit (config.boot.loader.systemd-boot) configurationLimit;
     };
     environment.systemPackages = [ pkgs.sbctl ];
 
