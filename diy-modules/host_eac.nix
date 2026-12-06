@@ -105,8 +105,11 @@ let
       ln -sfn ${toplevel} /nix/var/nix/gcroots/eac-system
     ''
     + ''
-      if ! efibootmgr | grep -q "^Boot[0-9A-F]\{4\}\*\? ${label}\b"; then
-        part="$(readlink -f "$(findmnt -no SOURCE ${esp})")"
+      # whole, not piped into grep -q: an early hang-up would fail the pipe
+      entries="$(efibootmgr)"
+      if ! grep -q "^Boot[0-9A-F]\{4\}\*\? ${label}\b" <<<"$entries"; then
+        # vfat: under an automount findmnt also lists the autofs entry
+        part="$(readlink -f "$(findmnt -no SOURCE -t vfat ${esp})")"
         disk="/dev/$(lsblk -no PKNAME "$part")"
         # -C: not in BootOrder, only ever reached through BootNext
         efibootmgr -q -C -d "$disk" -p "$(cat "/sys/class/block/$(basename "$part")/partition")" \
