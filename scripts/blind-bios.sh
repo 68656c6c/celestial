@@ -73,7 +73,7 @@ show() {
 
 secure_boot_off() {
   local v
-  v=$(od -An -tu1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | awk '{ print $NF }')
+  v=$(od -An -tu1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null | awk '{ print $NF }' || true)
   [ "$v" != 1 ] || { echo "Secure Boot is on: the shell is not signed and would not start" >&2; exit 1; }
 }
 
@@ -88,6 +88,7 @@ write_nsh() {
         "$i" "" "$i" "$((i + 1))" "" "$i" "$i" ""
     done
     printf '%*secho blind-bios: no disk with \\EFI\\blind-bios\n' 10 ""
+    printf '%*sreset\n' 10 ""
     for i in 9 8 7 6 5 4 3 2 1 0; do
       printf '%*sendif\n' "$i" ""
     done
@@ -137,10 +138,17 @@ EOF
     secure_boot_off
     [ -e "$DIR/setup-before.bin" ] || { echo "no copy of Setup on the ESP: did the shell run? (sudo blind-bios.sh dump, reboot)" >&2; exit 1; }
     valid "$DIR/setup-before.bin"
-    cp "$DIR/setup-before.bin" /root/blind-bios-setup-before.bin
+    [ -e /root/blind-bios-setup-before.bin ] || cp "$DIR/setup-before.bin" /root/blind-bios-setup-before.bin
     echo "now:"
     show "$DIR/setup-before.bin"
     d=$(data_at "$DIR/setup-before.bin")
+    a=$(byte "$DIR/setup-before.bin" $((d + ABOVE_4G)))
+    r=$(byte "$DIR/setup-before.bin" $((d + REBAR)))
+    case "$a$r" in
+      00) echo "both already off: nothing to load" >&2; exit 1 ;;
+      [01][01]) ;;
+      *) echo "not 0 or 1 at those offsets: the layout is not what the script expects" >&2; exit 1 ;;
+    esac
     rm -f "$DIR/setup-check.bin" "$DIR/load.log"
     cp "$DIR/setup-before.bin" "$DIR/setup-after.bin"
     printf '\0' | dd of="$DIR/setup-after.bin" bs=1 seek=$((d + ABOVE_4G)) conv=notrunc status=none
@@ -167,7 +175,7 @@ EOF
     show "$DIR/setup-check.bin"
     [ -e "$DIR/load.log" ] && { echo "the shell said:"; tr -d '\r' <"$DIR/load.log"; }
     if cmp -s "$DIR/setup-check.bin" "$DIR/setup-after.bin"; then
-      echo "Taken. The next boot uses it. The BIOS screen should show again."
+      echo "Written and read back. The BIOS screen should show again from the next boot."
     else
       echo "Not taken as written: the BIOS may lock Setup. Nothing else changed."
     fi
