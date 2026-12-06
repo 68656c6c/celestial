@@ -168,8 +168,10 @@ ready_for_secure_boot() {
   status="$(sbctl status --json)"
   grep -Eq '"setup_mode": *false' <<<"$status" \
     || { echo "the firmware is still in setup mode: enroll the keys first (scripts/secure-host.sh)" >&2; exit 1; }
-  # CachyOS's EAC files carry CachyOS's own signature, also enrolled
-  unsigned="$(sbctl verify 2>&1 | grep '✗' | grep -v -e '/EFI/cachyos-eac/' -e '/EFI/blind-bios/' || true)"
+  # CachyOS's EAC files carry CachyOS's own signature, also enrolled.
+  # lanzaboote's kernels and initrds in EFI/nixos are unsigned: its signed
+  # stub in EFI/Linux checks them by hash.
+  unsigned="$(sbctl verify 2>&1 | grep '✗' | grep -v -e '/EFI/cachyos-eac/' -e '/EFI/blind-bios/' -e '/EFI/nixos/' || true)"
   [ -z "$unsigned" ] || { echo "not signed, these would not start with Secure Boot on:" >&2; echo "$unsigned" >&2; exit 1; }
   sbverify --cert "$KEYS/db.pem" "$DIR/shellx64.efi" >/dev/null 2>&1 \
     || { echo "the shell is not signed with this machine's db key: run dump again" >&2; exit 1; }
