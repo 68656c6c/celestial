@@ -6,7 +6,7 @@
 }:
 
 # Steam launch options: ENABLE_VKBASALT=1 %command% (deutan), or add
-# VKBASALT_CONFIG_FILE=$HOME/.config/vkBasalt/<name>.conf for protan or vibrance. Home toggles.
+# VKBASALT_CONFIG_FILE=$HOME/.config/vkBasalt/<name>.conf for protan or vibrance. F9 toggles.
 let
   reshade = "${pkgs.diy.reshade-shaders}/share/reshade";
 
@@ -16,7 +16,7 @@ let
       ++ [
         "reshadeTexturePath = ${reshade}/Textures"
         "reshadeIncludePath = ${reshade}/Shaders"
-        "toggleKey = Home"
+        "toggleKey = F9"
         "enableOnLaunch = True"
       ]
     );
