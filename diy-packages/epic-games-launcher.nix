@@ -22,6 +22,10 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
+  # Windows games run through GE-Proton, which the launcher downloads; its
+  # `proton` is a python script
+  extraPkgs = pkgs: [ pkgs.python3 ];
+
   extraInstallCommands = ''
     install -m 444 -D ${contents}/${pname}.desktop -t $out/share/applications
     substituteInPlace $out/share/applications/${pname}.desktop \
