@@ -10,6 +10,8 @@
 #   sudo blind-bios.sh dump     next boot: copy Setup to the ESP, reset
 #   sudo blind-bios.sh edit     Above 4G decoding and ReBAR off in that copy;
 #                               next boot: load it, copy Setup again, reset
+#   sudo blind-bios.sh csm      the same for CSM on, video option ROM legacy only:
+#                               a card without UEFI video (GOP) shows the BIOS
 #   sudo blind-bios.sh check    did the BIOS take it
 #   sudo blind-bios.sh status   boot entries, files on the ESP, the shell's log
 #   sudo blind-bios.sh clean    remove the shell, its scripts and boot entry
@@ -24,6 +26,8 @@ SIZE=514 # 0x202, the Setup varstore
 ABOVE_4G=$((0x1BA))
 REBAR=$((0x1BB))
 CSM=$((0x1F2))
+BOOT_DEVICES=$((0x1F8)) # 0 UEFI and Legacy OPROM, 1 Legacy OPROM only, 2 UEFI only
+VIDEO=$((0x1FB))        # 0 Ignore, 1 UEFI only, 2 Legacy only
 BOARD="TUF GAMING B550-PLUS"
 BIOS=3645
 LABEL="Blind BIOS shell"
@@ -69,6 +73,7 @@ show() {
   local f=$1 d
   d=$(data_at "$f")
   echo "  Above 4G decoding: $(byte "$f" $((d + ABOVE_4G)))  ReBAR: $(byte "$f" $((d + REBAR)))  CSM: $(byte "$f" $((d + CSM)))   (0 off, 1 on)"
+  echo "  Video OPROM policy: $(byte "$f" $((d + VIDEO)))  Boot Device Control: $(byte "$f" $((d + BOOT_DEVICES)))   (video: 0 ignore, 1 UEFI, 2 legacy)"
 }
 
 secure_boot_off() {
@@ -131,9 +136,16 @@ case "${1:-}" in
 dmpstore Setup -guid $GUID -s setup-before.bin >>a run.log
 EOF
     boot_shell_next
-    echo "Reboot now. Back in NixOS: sudo blind-bios.sh edit"
+    echo "Reboot now. Back in NixOS: sudo blind-bios.sh edit (or csm)"
     ;;
-  edit)
+  edit | csm)
+    # setting=offset:value:largest allowed
+    if [ "$1" = edit ]; then
+      changes=("Above 4G decoding=$ABOVE_4G:0:1" "ReBAR=$REBAR:0:1")
+    else
+      # the GTX 970 shows nothing through UEFI (no GOP): its legacy video BIOS does
+      changes=("CSM=$CSM:1:1" "Boot Device Control=$BOOT_DEVICES:0:2" "Video OPROM policy=$VIDEO:2:2")
+    fi
     tools
     secure_boot_off
     [ -e "$DIR/setup-before.bin" ] || { echo "no copy of Setup on the ESP: did the shell run? (sudo blind-bios.sh dump, reboot)" >&2; exit 1; }
@@ -142,17 +154,20 @@ EOF
     echo "now:"
     show "$DIR/setup-before.bin"
     d=$(data_at "$DIR/setup-before.bin")
-    a=$(byte "$DIR/setup-before.bin" $((d + ABOVE_4G)))
-    r=$(byte "$DIR/setup-before.bin" $((d + REBAR)))
-    case "$a$r" in
-      00) echo "both already off: nothing to load" >&2; exit 1 ;;
-      [01][01]) ;;
-      *) echo "not 0 or 1 at those offsets: the layout is not what the script expects" >&2; exit 1 ;;
-    esac
     rm -f "$DIR/setup-check.bin" "$DIR/load.log"
     cp "$DIR/setup-before.bin" "$DIR/setup-after.bin"
-    printf '\0' | dd of="$DIR/setup-after.bin" bs=1 seek=$((d + ABOVE_4G)) conv=notrunc status=none
-    printf '\0' | dd of="$DIR/setup-after.bin" bs=1 seek=$((d + REBAR)) conv=notrunc status=none
+    differs=0
+    for c in "${changes[@]}"; do
+      name=${c%%=*} rest=${c#*=}
+      off=${rest%%:*} rest=${rest#*:}
+      val=${rest%%:*} max=${rest#*:}
+      cur=$(byte "$DIR/setup-before.bin" $((d + off)))
+      [ "$cur" -le "$max" ] || { echo "$name is $cur, more than $max: the layout is not what the script expects" >&2; exit 1; }
+      [ "$cur" = "$val" ] && continue
+      differs=1
+      printf %b "\\x$(printf %02x "$val")" | dd of="$DIR/setup-after.bin" bs=1 seek=$((d + off)) conv=notrunc status=none
+    done
+    [ "$differs" = 1 ] || { echo "already set: nothing to load" >&2; exit 1; }
     len=$(($(stat -c %s "$DIR/setup-after.bin") - 4))
     crc "$DIR/setup-after.bin" "$len" | dd of="$DIR/setup-after.bin" bs=1 seek="$len" conv=notrunc status=none
     valid "$DIR/setup-after.bin"
@@ -195,7 +210,7 @@ EOF
     echo "shell, scripts and boot entry removed; /root/blind-bios-setup-before.bin stays"
     ;;
   *)
-    sed -n '2,18p' "$0"
+    sed -n '2,20p' "$0"
     exit 1
     ;;
 esac
