@@ -67,7 +67,7 @@ flowchart TD
 
 **`diy-modules/`** defines the `host.*` options the per-host files fill in. Machine facts (`host.monitors`, `host.cursor`, `host.dmi`, `host.disk`, `host.gpu`) are stated once per host and read back elsewhere: the niri and sway configs write their output blocks from `host.monitors`, disko takes its layout from `host.disk`, the installer finds the host by `host.dmi`. Feature switches (`host.laptop`, `host.fastboot`, `host.secureboot`, `host.bootsplash`, `host.gaming`, `host.upgrade`, `host.tablet`, `host.cameraStream`) bundle several settings behind one option; sway's waybar only shows the tablet and camera buttons where those two are on. `pangolin_client.nix` has no option and is on everywhere. `host_backup.nix`, `host_atuin.nix` and `host_github.nix` have no option either: each switches on once `secrets.yaml` holds its secret, which it asks `host.secrets.has "<name>"`; the secret it wants is in its top comment. `host_secrets.nix` provides that, and `host.secrets.readable`, true only when this host's key can really decrypt the file.
 
-**`imports/`** loads the third-party modules (home-manager, sops-nix, disko, lanzaboote, and noctalia and Umbriel from the unstable input) and `diy-modules/`.
+**`imports/`** loads the third-party modules (home-manager, sops-nix, disko, lanzaboote) and `diy-modules/`.
 
 **`overlays/`** swaps selected packages for their unstable version, system-wide, and provides `pkgs.diy` from **`diy-packages/`** (software nixpkgs lacks). For an app only one file uses, write `unstable.<name>` there instead.
 
