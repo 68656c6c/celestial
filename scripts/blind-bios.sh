@@ -83,12 +83,14 @@ write_nsh() {
     cat <<'EOF'
 @echo -off
 for %i in 0 1 2 3 4 5 6 7 8 9
+  echo script started, fs%i >>a fs%i:\EFI\blind-bios\run.log
   if exist fs%i:\EFI\blind-bios\shellx64.efi then
     fs%i:
   endif
 endfor
 cd \EFI\blind-bios
-echo shell ran >a run.log
+cd >>a run.log
+map >>a run.log
 EOF
     cat
     echo "reset"
@@ -119,7 +121,7 @@ case "${1:-}" in
     install -m 0644 "$(nix build --no-link --print-out-paths nixpkgs#edk2-uefi-shell)/shell.efi" "$DIR/shellx64.efi"
     rm -f "$DIR"/setup-*.bin "$DIR"/*.log
     write_nsh <<EOF
-dmpstore Setup -guid $GUID -s setup-before.bin >a run.log
+dmpstore Setup -guid $GUID -s setup-before.bin >>a run.log
 EOF
     boot_shell_next
     echo "Reboot now. Back in NixOS: sudo blind-bios.sh edit"
@@ -146,7 +148,7 @@ EOF
     cmp -l "$DIR/setup-before.bin" "$DIR/setup-after.bin" || true
     write_nsh <<EOF
 dmpstore -l setup-after.bin >a load.log
-dmpstore Setup -guid $GUID -s setup-check.bin >a run.log
+dmpstore Setup -guid $GUID -s setup-check.bin >>a run.log
 EOF
     boot_shell_next
     echo "A copy of the original is in /root/blind-bios-setup-before.bin."
