@@ -22,6 +22,14 @@
       sha256 = "sha256-4oakiXFUuHA/8/+Cy6CaQM+eyKgJcGSwahXOqfTiSVk=";
     };
   };
+  epic-games-launcher = {
+    pname = "epic-games-launcher";
+    version = "0.129.0+gd00e274";
+    src = fetchurl {
+      url = "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage";
+      sha256 = "sha256-GNbM//lMC7ZaT5/EJAAeZCNjii0IC41T+TkiknMdBYo=";
+    };
+  };
   helium = {
     pname = "helium";
     version = "0.22.6.1";
