@@ -19,11 +19,9 @@ in
   host.fastboot.enable = true;
   host.upgrade.enable = true;
   host.gaming.enable = true;
-  # The CachyOS EAC CA: its signed systemd-boot and kernel boot the EAC entry
-  host.secureboot = {
-    enable = true;
-    extraDbCerts.cachyos-eac = "${pkgs.cachyosKernels.cachyos-eac-signing-key}/cachyos-eac-ca.der";
-  };
+  host.secureboot.enable = true;
+  # its own boot entry for games behind Easy Anti-Cheat: reboot-eac
+  host.eac.enable = true;
 
   # CachyOS LTS kernel (BORE, sched_ext), prebuilt by Chaotic Nyx. The nvidia
   # 580 modules are built against it locally, the cache only has the current
