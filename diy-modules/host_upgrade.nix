@@ -36,10 +36,16 @@ let
         exit 1
       fi
 
+      # in the journal too: a run with nothing to do must show none
+      notify() {
+        echo "notifying: $1"
+        celestial-notify "$1" "$2"
+      }
+
       # once per commit on main, not once per timer run
       notify_once() {
         [ -e "$state/told" ] && return 0
-        if celestial-notify "$1" "$2"; then
+        if notify "$1" "$2"; then
           touch "$state/told"
         fi
       }
@@ -125,13 +131,13 @@ let
       # flake-only machine does not have
       touch "$state/pending"
       if ! nixos-rebuild ${cfg.operation} --no-reexec --store-path "$main_out"; then
-        celestial-notify "System update failed" "main ($short) was downloaded but not installed. journalctl -u celestial-upgrade" || true
+        notify_once "System update failed" "main ($short) was downloaded but not installed. journalctl -u celestial-upgrade"
         exit 1
       fi
       rm -f "$state/pending"
       printf '%s\n' "$main_out" > "$state/followed"
       echo "now on main ($short)"
-      celestial-notify "System updated to main" ${
+      notify "System updated to main" ${
         lib.escapeShellArg (
           if cfg.operation == "boot" then
             "The new generation starts at the next boot."
@@ -164,7 +170,7 @@ in
 
 {
   options.host.upgrade = {
-    enable = lib.mkEnableOption "following main: twice a day, download the system CI built for this host from the newest commit on main and make it the boot default. Never compiles, never touches a generation made by hand";
+    enable = lib.mkEnableOption "following main: every hour, download the system CI built for this host from the newest commit on main and make it the boot default. Never compiles, never touches a generation made by hand";
 
     operation = lib.mkOption {
       type = lib.types.enum [
@@ -194,17 +200,13 @@ in
     systemd.services.celestial-upgrade-now = unit "now";
 
     # Not behind the mains gate of host.laptop: with nothing new this is one
-    # git request. The second slot is for a machine that was off at midnight:
-    # the missed run fires at boot, before a login has brought Pangolin up.
+    # git request and no notification.
     systemd.timers.celestial-upgrade = {
       wantedBy = [ "timers.target" ];
       timerConfig = {
-        OnCalendar = [
-          "daily"
-          "*-*-* 13:00"
-        ];
+        OnCalendar = "hourly";
         Persistent = true;
-        RandomizedDelaySec = "1h";
+        RandomizedDelaySec = "15m";
       };
     };
 
