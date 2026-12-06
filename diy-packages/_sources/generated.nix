@@ -8,26 +8,26 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.336";
+    version = "2.1.337";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.336/linux-x64/claude.zst";
-      sha256 = "sha256-es/1CH0rZDrRUAU/rXEr6FyqMKCbbxQGZKFQvfl+KQk=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.337/linux-x64/claude.zst";
+      sha256 = "sha256-7ZxmWgOgwm8PtC6Leh1Qdy7Q84vry+yvFZYLVOX1w8o=";
     };
   };
   claude-desktop = {
     pname = "claude-desktop";
-    version = "18.19841.1";
+    version = "18.35363.2";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.19841.1_amd64.deb";
-      sha256 = "sha256-4oakiXFUuHA/8/+Cy6CaQM+eyKgJcGSwahXOqfTiSVk=";
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.35363.2_amd64.deb";
+      sha256 = "sha256-Uk8SNfPVtJvNc1FWne91xXRBVdgdtPHC0FxC6U9A6kA=";
     };
   };
   helium = {
     pname = "helium";
-    version = "0.22.6.1";
+    version = "0.22.7.1";
     src = fetchurl {
-      url = "https://github.com/imputnet/helium-linux/releases/download/0.22.6.1/helium-0.22.6.1-x86_64.AppImage";
-      sha256 = "sha256-igTIFI/5VN06p2iy7KFdnikytov88cV7QGQebXlBcM8=";
+      url = "https://github.com/imputnet/helium-linux/releases/download/0.22.7.1/helium-0.22.7.1-x86_64.AppImage";
+      sha256 = "sha256-3j75w3LG5p3eQM7SW8eG/z0/HmMDjElBF4wHDYqscD8=";
     };
   };
   pangolin-cli = {
@@ -51,10 +51,10 @@
   };
   zen-browser = {
     pname = "zen-browser";
-    version = "1.25b";
+    version = "1.25.1b";
     src = fetchurl {
-      url = "https://github.com/zen-browser/desktop/releases/download/1.25b/zen-x86_64.AppImage";
-      sha256 = "sha256-vW5EcW5ciOBTdGX01kBLFlDRQsH9Q4sRrTaLOfJhbkQ=";
+      url = "https://github.com/zen-browser/desktop/releases/download/1.25.1b/zen-x86_64.AppImage";
+      sha256 = "sha256-lsYhOJlevF8T/XyXvsighxhIvHjdcy3MiImOQBBAVkQ=";
     };
   };
 }
