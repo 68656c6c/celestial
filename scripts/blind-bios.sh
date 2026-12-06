@@ -10,9 +10,7 @@
 #   sudo blind-bios.sh dump        next boot: copy the settings to the ESP
 #   sudo blind-bios.sh edit        Above 4G decoding and ReBAR off
 #   sudo blind-bios.sh csm         CSM on, legacy video: the BIOS screen shows
-#   sudo blind-bios.sh secureboot  CSM off, OS Type "Windows UEFI mode":
-#                                  Secure Boot on with the enrolled keys
-#                                  (these three change that copy; next boot
+#                                  (these two change that copy; next boot
 #                                  loads it and copies it again)
 #   sudo blind-bios.sh check       did the BIOS take it
 #   sudo blind-bios.sh status      boot entries, files on the ESP, the shell's log
@@ -22,6 +20,9 @@
 # version can have them elsewhere, so the BIOS version is checked first.
 # With sbctl's keys on this machine the shell is signed with them, so it
 # still starts once Secure Boot is on.
+# SecureBootSetup (OS Type, which is what turns Secure Boot on) is write
+# protected outside the setup screen: with CSM on for the screen, set OS Type
+# and CSM off there in one visit.
 set -euo pipefail
 
 SETUP_GUID=EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9
@@ -159,24 +160,6 @@ drop_firmware_entry() {
   [ -z "$n" ] || efibootmgr -q -b "$n" -B
 }
 
-# Secure Boot from the next boot on, behind a black BIOS screen: refuse
-# unless the firmware holds this machine's keys and every boot file on the
-# ESP is signed, or the next boot may find nothing it is allowed to start.
-ready_for_secure_boot() {
-  local status unsigned
-  command -v sbctl >/dev/null || { echo "no sbctl: is host.secureboot on?" >&2; exit 1; }
-  status="$(sbctl status --json)"
-  grep -Eq '"setup_mode": *false' <<<"$status" \
-    || { echo "the firmware is still in setup mode: enroll the keys first (scripts/secure-host.sh)" >&2; exit 1; }
-  # CachyOS's EAC files carry CachyOS's own signature, also enrolled.
-  # lanzaboote's kernels and initrds in EFI/nixos are unsigned: its signed
-  # stub in EFI/Linux checks them by hash.
-  unsigned="$(sbctl verify 2>&1 | grep '✗' | grep -v -e '/EFI/cachyos-eac/' -e '/EFI/blind-bios/' -e '/EFI/nixos/' || true)"
-  [ -z "$unsigned" ] || { echo "not signed, these would not start with Secure Boot on:" >&2; echo "$unsigned" >&2; exit 1; }
-  sbverify --cert "$KEYS/db.pem" "$DIR/shellx64.efi" >/dev/null 2>&1 \
-    || { echo "the shell is not signed with this machine's db key: run dump again" >&2; exit 1; }
-}
-
 case "${1:-}" in
   dump)
     tools
@@ -195,14 +178,13 @@ case "${1:-}" in
       echo "dmpstore $var -guid ${GUIDS[$var]} -s ${FILES[$var]}-before.bin >>a run.log"
     done | write_nsh
     boot_shell_next
-    echo "Reboot now. Back in NixOS: sudo blind-bios.sh edit, csm or secureboot"
+    echo "Reboot now. Back in NixOS: sudo blind-bios.sh edit or csm"
     ;;
-  edit | csm | secureboot)
+  edit | csm)
     # variable|setting|offset|value|largest allowed
     case "$1" in
       edit) changes=("Setup|Above 4G decoding|$ABOVE_4G|0|1" "Setup|ReBAR|$REBAR|0|1") ;;
       csm) changes=("Setup|CSM|$CSM|1|1" "Setup|Boot Device Control|$BOOT_DEVICES|0|2" "Setup|Video OPROM policy|$VIDEO|2|2") ;;
-      secureboot) changes=("Setup|CSM|$CSM|0|1" "SecureBootSetup|OS Type|$OS_TYPE|1|1") ;;
     esac
     tools
     shell_can_start
@@ -211,7 +193,6 @@ case "${1:-}" in
       [ -e "$f" ] || { echo "no copy of $var on the ESP: did the shell run? (sudo blind-bios.sh dump, reboot)" >&2; exit 1; }
       valid "$f" "$var"
     done
-    [ "$1" != secureboot ] || ready_for_secure_boot
     mkdir -p "$BACKUP"
     for var in "${VARS[@]}"; do
       [ -e "$BACKUP/${FILES[$var]}-first.bin" ] || cp "$DIR/${FILES[$var]}-before.bin" "$BACKUP/${FILES[$var]}-first.bin"
@@ -276,7 +257,7 @@ case "${1:-}" in
         taken=0
       fi
     done
-    [ "$any" = 1 ] || { echo "nothing to check: run edit, csm or secureboot first" >&2; exit 1; }
+    [ "$any" = 1 ] || { echo "nothing to check: run edit or csm first" >&2; exit 1; }
     echo "the BIOS holds now:"
     show check
     [ ! -e "$DIR/load.log" ] || { echo "the shell said:"; tr -d '\r' <"$DIR/load.log"; }
