@@ -37,7 +37,7 @@ DIR=$ESP/EFI/blind-bios
 
 tools() {
   command -v efibootmgr >/dev/null \
-    || PATH="$(nix build --no-link --print-out-paths nixpkgs#efibootmgr)/bin:$PATH"
+    || PATH="$(nix build --no-link --print-out-paths nixpkgs#efibootmgr^out)/bin:$PATH"
 }
 
 u32() { od -An -tu4 -j "$2" -N4 "$1" | tr -d ' '; }
