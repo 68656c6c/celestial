@@ -8,8 +8,6 @@ appimageTools.wrapType2 rec {
   pname = "helium";
   inherit (sources.helium) version src;
 
-  extraBwrapArgs = [ "--ro-bind-try /etc/egl /etc/egl" ];
-
   extraInstallCommands =
     let
       contents = appimageTools.extract { inherit pname version src; };

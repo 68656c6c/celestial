@@ -31,3 +31,10 @@ fetch.url = "https://downloads.claude.ai/claude-code-releases/$ver/linux-x64/cla
 [claude-desktop]
 src.cmd = '''curl -fsSL https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages | awk '/^Package:/ { p = ($2 == "claude-desktop") } p && /^Version:/ { print $2 }' | sort -V | tail -1'''
 fetch.url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_$ver_amd64.deb"
+
+# The download link redirects to the newest build, whose path holds the version
+# as 0.129.0%2Bgd00e274. Prefetched from the link, built from the versioned
+# URL: see epic-games-launcher.nix
+[epic-games-launcher]
+src.cmd = '''curl -fsSI https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage | tr -d '\r' | sed -n 's|^location: .*/EGLv2/\([^/]*\)/Linux/.*|\1|Ip' | sed 's/%2B/+/I' '''
+fetch.url = "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage"

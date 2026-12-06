@@ -29,6 +29,21 @@
         },
         "version": "18.35363.2"
     },
+    "epic-games-launcher": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "epic-games-launcher",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-GNbM//lMC7ZaT5/EJAAeZCNjii0IC41T+TkiknMdBYo=",
+            "type": "url",
+            "url": "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage"
+        },
+        "version": "0.129.0+gd00e274"
+    },
     "helium": {
         "cargoLock": null,
         "date": null,

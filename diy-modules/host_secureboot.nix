@@ -10,7 +10,16 @@ let
 in
 
 {
-  options.host.secureboot.enable = lib.mkEnableOption "Secure Boot: lanzaboote signs the boot files with this machine's own keys";
+  options.host.secureboot = {
+    enable = lib.mkEnableOption "Secure Boot: lanzaboote signs the boot files with this machine's own keys";
+
+    extraDbCerts = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = { };
+      example = lib.literalExpression ''{ cachyos-eac = "${pkgs.cachyosKernels.cachyos-eac-signing-key}/cachyos-eac-ca.der"; }'';
+      description = "DER certificates of others whose signed boot files this machine starts, enrolled into the firmware's db next to its own key and Microsoft's (scripts/secure-host.sh).";
+    };
+  };
 
   # The keys live in /var/lib/sbctl. The installer creates them; the firmware
   # learns them afterwards, see scripts/secure-host.sh. Until it has, the
@@ -20,8 +29,14 @@ in
     boot.lanzaboote = {
       enable = true;
       pkiBundle = "/var/lib/sbctl";
+      inherit (config.boot.loader.systemd-boot) configurationLimit;
     };
     environment.systemPackages = [ pkgs.sbctl ];
+
+    # sbctl enrolls what it finds here with --custom; it skips symlinks
+    systemd.tmpfiles.rules = lib.mapAttrsToList (
+      name: cert: "C+ /var/lib/sbctl/keys/custom/db/${name}.der 0600 root root - ${cert}"
+    ) cfg.extraDbCerts;
 
     # lanzaboote ignores systemd-boot.memtest86, and an unsigned memtest will
     # not start under Secure Boot. Its garbage collection leaves these paths
@@ -60,7 +75,7 @@ in
 
     # Without keys the boot files cannot be signed and the switch dies halfway
     system.preSwitchChecks.securebootKeys = ''
-      if [ ! -d /var/lib/sbctl/keys ]; then
+      if [ ! -e ${config.boot.lanzaboote.privateKeyFile} ]; then
         echo "host.secureboot is on but /var/lib/sbctl has no keys: sudo sbctl create-keys" >&2
         exit 1
       fi

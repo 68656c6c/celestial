@@ -34,7 +34,7 @@ age_keygen() {
 
 # What the hardware says about itself
 RELEASE="$(nixos-version 2>/dev/null | cut -d. -f1-2 || true)"
-: "${RELEASE:=26.05}"
+: "${RELEASE:=26.11}"
 
 PRODUCT="$(sed 's/[[:space:]]*$//' /sys/class/dmi/id/product_name 2>/dev/null || true)"
 

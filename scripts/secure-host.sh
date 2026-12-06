@@ -4,7 +4,8 @@
 # is and does, or names, the next step, so run it again after each reboot:
 #
 #   1. firmware in setup mode  ->  enrolls this machine's keys (and Microsoft's,
-#                                  which the firmware's own option ROMs need)
+#                                  which the firmware's own option ROMs need,
+#                                  and host.secureboot.extraDbCerts)
 #   2. Secure Boot on          ->  binds the disk to the TPM, sealed to the
 #                                  Secure Boot state (PCR 7)
 #
@@ -40,8 +41,17 @@ fi
 
 if ! grep -qiE "secure boot:.*enabled" <<<"$status"; then
   if grep -qiE "setup mode:.*enabled" <<<"$status"; then
-    echo "==> The firmware is in setup mode: enrolling the keys"
-    sudo sbctl enroll-keys --microsoft
+    # certificates of others the host starts boot files of (host.secureboot.extraDbCerts)
+    custom=()
+    certs="$(sudo find /var/lib/sbctl/keys/custom/db -type f -printf "    %f\n" 2>/dev/null || true)"
+    if [ -n "$certs" ]; then
+      custom=(--custom)
+      echo "==> The firmware is in setup mode: enrolling the keys, Microsoft's and these:"
+      echo "$certs"
+    else
+      echo "==> The firmware is in setup mode: enrolling the keys and Microsoft's"
+    fi
+    sudo sbctl enroll-keys --microsoft "${custom[@]}"
     echo
     echo "Reboot. If Secure Boot is not on by itself afterwards, switch it on in"
     echo "the firmware setup (systemctl reboot --firmware-setup), then run this again."

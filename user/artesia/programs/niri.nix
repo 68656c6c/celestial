@@ -395,6 +395,7 @@ lib.mkIf osConfig.programs.niri.enable {
     // on any other window is silently ignored.
     spawn-at-startup "niri-float-sticky" "-disable-auto-stick"
     spawn-at-startup "niri-autofloat"
+    spawn-at-startup "${pkgs.pantheon.pantheon-agent-polkit}/libexec/policykit-1-pantheon/io.elementary.desktop.agent-polkit"
 
     hotkey-overlay {
       skip-at-startup

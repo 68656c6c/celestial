@@ -80,7 +80,7 @@ Optional second stick, any filesystem labelled `CEL_KEYS` (`mkfs.vfat -n CEL_KEY
 | `celestial.bundle` | install commits that are not pushed | `git bundle create celestial.bundle HEAD main` |
 
 ### Encrypted disk and Secure Boot
-Two per-host switches, both for a fresh install: `host.disk.encrypt` puts the root in LUKS (swap gets a throwaway key per boot) and `host.secureboot.enable` has lanzaboote sign the boot files with keys the installer creates in `/var/lib/sbctl`. The installer asks for the disk's recovery passphrase, or reads it from `keys/<host>.luks` on the key stick. A pre-switch check refuses to apply either to an install that was not made for it.
+Two per-host switches, both for a fresh install: `host.disk.encrypt` puts the root in LUKS (swap gets a throwaway key per boot) and `host.secureboot.enable` has lanzaboote sign the boot files with keys the installer creates in `/var/lib/sbctl`. The installer asks for the disk's recovery passphrase, or reads it from `keys/<host>.luks` on the key stick. A pre-switch check refuses an encrypted root on an install that was not made for it, and Secure Boot without keys.
 
 After the install, `scripts/secure-host.sh` finishes the job; it looks at the machine's state and does or names the next step, so run it after each reboot:
 ```
@@ -88,6 +88,7 @@ After the install, `scripts/secure-host.sh` finishes the job; it looks at the ma
 2. back from the firmware: scripts/secure-host.sh enrolls the keys, reboot (Secure Boot is now on)
 3. scripts/secure-host.sh binds the disk to the TPM, sealed to the Secure Boot state. From here it unlocks by itself
 ```
+Secure Boot alone also goes onto an installed host: `sudo sbctl create-keys` there first, then the switch with `host.secureboot.enable`, then the steps above. `host.secureboot.extraDbCerts` adds others' certificates to what step 2 enrolls, for their signed boot files (io: the CachyOS EAC CA). Microsoft's are always enrolled: Windows and the graphics card's firmware need them.
 The passphrase stays valid. If a firmware update makes the disk ask for it again, `scripts/secure-host.sh --again` binds the TPM anew.
 
 Bound like this the disk unlocks for whoever switches the machine on, so the encryption covers a removed disk and the login screen is the rest. `scripts/secure-host.sh --pin` binds it with a PIN that is asked at every boot (`--no-pin` goes back); for a laptop that leaves the house that is the setting to have.

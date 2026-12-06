@@ -2,10 +2,10 @@
   description = "I just work here";
 
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     sops-nix = {
@@ -38,6 +38,12 @@
     # Floating windows that follow the active workspace (niri has no sticky windows)
     niri-float-sticky = {
       url = "github:probeldev/niri-float-sticky";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # CachyOS's signed EAC kernel, its signed modules and systemd-boot, as
+    # pkgs.cachyosKernels (host.eac). Their nixpkgs is not used.
+    cachyos-kernel = {
+      url = "github:xddxdd/nix-cachyos-kernel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Every extension on the VS Code Marketplace, as pkgs.nix-vscode-extensions
@@ -76,6 +82,7 @@
         })
         inputs.millennium.overlays.default
         inputs.nix-vscode-extensions.overlays.default
+        inputs.cachyos-kernel.overlays.default
       ];
 
       # Only for the flake's own outputs (packages, checks, formatter).

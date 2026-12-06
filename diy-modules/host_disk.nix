@@ -33,7 +33,8 @@ in
       };
       espSize = lib.mkOption {
         type = lib.types.str;
-        default = "1G";
+        default = "4G";
+        description = "ESP size, for a fresh install. A kernel and initrd per generation in the boot menu go there, an nvidia initrd with its modules is some 190 MB; scripts/grow-esp.sh enlarges it on an installed host with swap last on the disk.";
       };
       encrypt = lib.mkOption {
         type = lib.types.bool;
@@ -64,9 +65,6 @@ in
       fileSystems = [ "/" ];
     };
     host.laptop.onAC = lib.mkIf (cfg.layout == "btrfs") { "btrfs-scrub--" = "btrfs scrub"; };
-
-    # crypttab options (the TPM unlock) need the systemd initrd
-    boot.initrd.systemd.enable = lib.mkIf cfg.encrypt true;
 
     # Switching an unencrypted install to this leaves a system that waits, on
     # the next boot, for a LUKS volume that is not there
