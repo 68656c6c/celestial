@@ -23,8 +23,11 @@ appimageTools.wrapType2 {
   inherit pname version src;
 
   # Windows games run through GE-Proton, which the launcher downloads; its
-  # `proton` is a python script
-  extraPkgs = pkgs: [ pkgs.python3 ];
+  # `proton` is a python script, and Wine's TLS (schannel) is gnutls
+  extraPkgs = pkgs: [
+    pkgs.python3
+    pkgs.gnutls
+  ];
 
   extraInstallCommands = ''
     install -m 444 -D ${contents}/${pname}.desktop -t $out/share/applications
