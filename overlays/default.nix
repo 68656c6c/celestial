@@ -25,6 +25,13 @@ in
     '';
   };
 
+  # 26.11's rustc denies a `close` declared without libc's return type
+  squeekboard = prev.squeekboard.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace src/vkeyboard.rs --replace-fail "fn close(fd: i32);" "fn close(fd: i32) -> i32;"
+    '';
+  });
+
   # Stable release for everything, unstable for the few that need to move faster
   hyprpicker = unstable.hyprpicker;
   nushell = unstable.nushell;
