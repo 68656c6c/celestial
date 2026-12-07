@@ -1,21 +1,14 @@
 {
   lib,
   appimageTools,
-  fetchurl,
   sources,
 }:
 
 let
   pname = "epic-games-launcher";
-  inherit (sources.epic-games-launcher) version;
-  # nvfetcher hashed the newest build through the download link, which moves
-  # on with every release; the build's own URL keeps serving this one
-  src = fetchurl {
-    url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/${
-      lib.replaceStrings [ "+" ] [ "%2B" ] version
-    }/Linux/EpicGamesLauncher-x86_64.AppImage";
-    hash = sources.epic-games-launcher.src.outputHash;
-  };
+  # nvfetcher keeps the version URL-encoded, as in the build's path
+  version = lib.replaceStrings [ "%2B" ] [ "+" ] sources.epic-games-launcher.version;
+  inherit (sources.epic-games-launcher) src;
   contents = appimageTools.extract { inherit pname version src; };
 in
 
