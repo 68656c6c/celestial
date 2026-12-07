@@ -103,4 +103,9 @@ in
   home.activation.dolphinPlaces = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -D -m 0644 ${xbel} "${config.xdg.dataHome}/user-places.xbel"
   '';
+
+  # The same folders in GTK's file picker, which shows Home on its own
+  gtk.gtk3.bookmarks = map (p: "${p.href} ${p.title}") (
+    lib.filter (p: lib.hasPrefix "file://" p.href && p.title != "Home") places
+  );
 }
