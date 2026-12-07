@@ -24,10 +24,10 @@
   };
   epic-games-launcher = {
     pname = "epic-games-launcher";
-    version = "0.129.0+gd00e274";
+    version = "0.130.0%2Bge0f031e";
     src = fetchurl {
-      url = "https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.AppImage";
-      sha256 = "sha256-GNbM//lMC7ZaT5/EJAAeZCNjii0IC41T+TkiknMdBYo=";
+      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.130.0%2Bge0f031e/Linux/EpicGamesLauncher-x86_64.AppImage";
+      sha256 = "sha256-90JImWtCgARa4uLMTEXJhZRioAm7LFW39KMuJ3DqYT4=";
     };
   };
   helium = {

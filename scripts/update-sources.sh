@@ -49,8 +49,9 @@ for app in "${apps[@]}"; do
   if ! (cd "$DIR" && "$nvfetcher" "${nvfetcher_args[@]}" -f "^${app}\$" -l "$work/changes" >"$work/log" 2>&1); then
     echo "$app: nvfetcher failed, left where it was" >&2
     tail -20 "$work/log" >&2
-  # Versions end up in URLs and Nix strings; anything but a plain version is refused
-  elif ! jq -e --arg app "$app" '.[$app].version | test("^[A-Za-z0-9][A-Za-z0-9._+-]*$")' "$SOURCES/generated.json" >/dev/null; then
+  # Versions end up in URLs and Nix strings; anything but a plain version (or
+  # an encoded +, as Epic's build paths have it) is refused
+  elif ! jq -e --arg app "$app" '.[$app].version | test("^[A-Za-z0-9]([A-Za-z0-9._+-]|%2B)*$")' "$SOURCES/generated.json" >/dev/null; then
     echo "$app: '$(jq -r --arg app "$app" '.[$app].version' "$SOURCES/generated.json")' is not a plain version, left where it was" >&2
   else
     # pangolin-cli's line is printed below, once its build pin has moved
