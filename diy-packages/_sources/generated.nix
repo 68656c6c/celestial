@@ -8,10 +8,10 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.337";
+    version = "2.1.339";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.337/linux-x64/claude.zst";
-      sha256 = "sha256-7ZxmWgOgwm8PtC6Leh1Qdy7Q84vry+yvFZYLVOX1w8o=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.339/linux-x64/claude.zst";
+      sha256 = "sha256-3Y/F8cBfvZGQW0xHJS7N/yX1D1tYud4Bt3Jk9bJMrtg=";
     };
   };
   claude-desktop = {
@@ -40,21 +40,21 @@
   };
   pangolin-cli = {
     pname = "pangolin-cli";
-    version = "0.23.0";
+    version = "0.24.0";
     src = fetchFromGitHub {
       owner = "fosrl";
       repo = "cli";
-      rev = "0.23.0";
+      rev = "0.24.0";
       fetchSubmodules = false;
-      sha256 = "sha256-7qsVrbgBPk68ZzBn8v1AJqp9X3puPlglvRRGzVSUsWU=";
+      sha256 = "sha256-txsIwmn270dAMPsXAOsnpGjAXu6AWgT4sFQR0Gruzrs=";
     };
   };
   pangolin-client = {
     pname = "pangolin-client";
-    version = "0.3.0";
+    version = "0.4.0";
     src = fetchurl {
-      url = "https://github.com/fosrl/windows-linux/releases/download/linux-0.3.0/pangolin-client-amd64-0.3.0.tar.gz";
-      sha256 = "sha256-+kBEzdVV+AYO+ESoME1F0fsHrU7W8pqtwH7rGNG+AAg=";
+      url = "https://github.com/fosrl/windows-linux/releases/download/linux-0.4.0/pangolin-client-amd64-0.4.0.tar.gz";
+      sha256 = "sha256-RPVWx3GsYLUbKKfdF4w6uNnWY0Tbq5RXgi1yU0nJIYw=";
     };
   };
   zen-browser = {

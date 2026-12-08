@@ -8,11 +8,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-7ZxmWgOgwm8PtC6Leh1Qdy7Q84vry+yvFZYLVOX1w8o=",
+            "sha256": "sha256-3Y/F8cBfvZGQW0xHJS7N/yX1D1tYud4Bt3Jk9bJMrtg=",
             "type": "url",
-            "url": "https://downloads.claude.ai/claude-code-releases/2.1.337/linux-x64/claude.zst"
+            "url": "https://downloads.claude.ai/claude-code-releases/2.1.339/linux-x64/claude.zst"
         },
-        "version": "2.1.337"
+        "version": "2.1.339"
     },
     "claude-desktop": {
         "cargoLock": null,
@@ -73,12 +73,12 @@
             "name": null,
             "owner": "fosrl",
             "repo": "cli",
-            "rev": "0.23.0",
-            "sha256": "sha256-7qsVrbgBPk68ZzBn8v1AJqp9X3puPlglvRRGzVSUsWU=",
+            "rev": "0.24.0",
+            "sha256": "sha256-txsIwmn270dAMPsXAOsnpGjAXu6AWgT4sFQR0Gruzrs=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "0.23.0"
+        "version": "0.24.0"
     },
     "pangolin-client": {
         "cargoLock": null,
@@ -89,11 +89,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-+kBEzdVV+AYO+ESoME1F0fsHrU7W8pqtwH7rGNG+AAg=",
+            "sha256": "sha256-RPVWx3GsYLUbKKfdF4w6uNnWY0Tbq5RXgi1yU0nJIYw=",
             "type": "url",
-            "url": "https://github.com/fosrl/windows-linux/releases/download/linux-0.3.0/pangolin-client-amd64-0.3.0.tar.gz"
+            "url": "https://github.com/fosrl/windows-linux/releases/download/linux-0.4.0/pangolin-client-amd64-0.4.0.tar.gz"
         },
-        "version": "0.3.0"
+        "version": "0.4.0"
     },
     "zen-browser": {
         "cargoLock": null,
