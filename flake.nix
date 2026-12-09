@@ -47,7 +47,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Its NixOS module replaces nixpkgs' (disabledModules), its home-manager
-    # module writes the config. Pinned to a release: main renames keys.
+    # module writes the config. On release tags, which main does not follow
+    # (it renames keys); update-flake.yml moves them to the newest release.
     umbriel = {
       url = "github:noctalia-dev/umbriel/v1.0.0";
       inputs.nixpkgs.follows = "unstable";

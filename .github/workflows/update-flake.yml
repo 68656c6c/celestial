@@ -1,6 +1,7 @@
 name: update-flake
 
-# Scheduled bumps. Mondays: flake.lock plus everything below, on
+# Scheduled bumps. Mondays: flake.lock and the inputs pinned to a release
+# tag (umbriel, luciole), plus everything below, on
 # update/flake-lock. Every day: the apps in diy-packages/nvfetcher.toml and
 # the VS Code extension pins, on update/browsers from Tuesday to Sunday. Every host is built and
 # cached before a pull request exists or moves: the commit is built on
@@ -94,6 +95,11 @@ jobs:
           if [ "$WHAT" != browsers ]; then
             nix flake update 2>&1 | tee "$RUNNER_TEMP/update.log"
             grep -E "^(• Updated input|    '|  → )" "$RUNNER_TEMP/update.log" >> "$RUNNER_TEMP/summary.txt" || true
+            # nix flake update leaves a tag where it is. One that fails stays
+            # on its tag and the rest still go out.
+            ./scripts/update-release-inputs.sh umbriel luciole 2>&1 | tee "$RUNNER_TEMP/releases.log" \
+              || echo "::warning::update-release-inputs.sh failed, what it did not move stays pinned"
+            grep -E " -> " "$RUNNER_TEMP/releases.log" >> "$RUNNER_TEMP/summary.txt" || true
           fi
           if [ "$WHAT" != flake ]; then
             # The apps in diy-packages/nvfetcher.toml. A failure only costs
@@ -160,7 +166,7 @@ jobs:
             echo
             cat "$RUNNER_TEMP/summary.txt"
           } > "$RUNNER_TEMP/commit.msg"
-          git add flake.lock diy-packages diy-modules/vscode_marketplace.lock.json
+          git add flake.nix flake.lock diy-packages diy-modules/vscode_marketplace.lock.json
           git commit -F "$RUNNER_TEMP/commit.msg"
           if git fetch --depth 1 origin "$BRANCH" 2>/dev/null \
             && [ "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$(git rev-parse 'HEAD^{tree}')" ] \
