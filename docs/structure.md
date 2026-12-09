@@ -60,10 +60,10 @@ flowchart TD
 
 | Host | Type | Compositor | In short |
 |---|---|---|---|
-| io | desktop | niri | NVIDIA, three monitors, CachyOS LTS kernel, Sunshine, label printer, VM and media tools, ext4, dual boot with Windows |
-| ganymedes | laptop | niri and sway | Intel with the GTX 970M on PRIME offload, patched speaker wiring |
-| nymphe | laptop | sway | the light one: no xwayland, no game launchers, foot, tablet mode (`host.tablet`), webcam stream for OBS (`host.cameraStream`) |
-| aphrodite | laptop | niri, Umbriel on trial | encrypted disk on the TPM, Secure Boot, fingerprint unlock, boot animation |
+| io | desktop | niri, Umbriel | NVIDIA, three monitors, CachyOS LTS kernel, Sunshine, label printer, VM and media tools, ext4, dual boot with Windows |
+| ganymedes | laptop | niri, sway, Umbriel | Intel with the GTX 970M on PRIME offload, patched speaker wiring |
+| nymphe | laptop | sway, Umbriel | the light one: no xwayland, no game launchers, foot, tablet mode (`host.tablet`), webcam stream for OBS (`host.cameraStream`) |
+| aphrodite | laptop | niri, Umbriel | encrypted disk on the TPM, Secure Boot, fingerprint unlock, boot animation |
 
 **`diy-modules/`** defines the `host.*` options the per-host files fill in. Machine facts (`host.monitors`, `host.cursor`, `host.dmi`, `host.disk`, `host.gpu`) are stated once per host and read back elsewhere: the niri and sway configs write their output blocks from `host.monitors`, disko takes its layout from `host.disk`, the installer finds the host by `host.dmi`. Feature switches (`host.laptop`, `host.fastboot`, `host.secureboot`, `host.bootsplash`, `host.gaming`, `host.upgrade`, `host.tablet`, `host.cameraStream`) bundle several settings behind one option; sway's waybar only shows the tablet and camera buttons where those two are on. `pangolin_client.nix` has no option and is on everywhere. `host_backup.nix`, `host_atuin.nix` and `host_github.nix` have no option either: each switches on once `secrets.yaml` holds its secret, which it asks `host.secrets.has "<name>"`; the secret it wants is in its top comment. `host_secrets.nix` provides that, and `host.secrets.readable`, true only when this host's key can really decrypt the file.
 
@@ -71,7 +71,7 @@ flowchart TD
 
 **`overlays/`** swaps selected packages for their unstable version, system-wide, and provides `pkgs.diy` from **`diy-packages/`** (software nixpkgs lacks). For an app only one file uses, write `unstable.<name>` there instead.
 
-**`user/artesia/`** is the home-manager layer, the same on every host: one file per application under `programs/`, and under `lib/` what several of them share: `monitors.nix` turns `host.monitors` into compositor settings, `session.nix` holds the Wayland session variables and the Bitwarden SSH agent socket, which `system/` reads as well. `niri.nix`, `sway.nix` and `umbriel.nix` only apply where the host enables that compositor. `niri.nix` holds every bind in one table, from which the config, niri's hotkey overlay and the hotkey list in the noctalia launcher are generated. Umbriel has no releases yet: when editing `umbriel.nix`, take keys and actions from the installed binary (`umbriel config schema`, `umbriel msg --help`), not from the website, which describes its main branch.
+**`user/artesia/`** is the home-manager layer, the same on every host: one file per application under `programs/`, and under `lib/` what several of them share: `monitors.nix` turns `host.monitors` into compositor settings, `session.nix` holds the Wayland session variables and the Bitwarden SSH agent socket, which `system/` reads as well. `niri.nix`, `sway.nix` and `umbriel.nix` only apply where the host enables that compositor; Umbriel is on everywhere, as a session picked at the login screen. `niri.nix` holds every bind in one table, from which the config, niri's hotkey overlay and the hotkey list in the noctalia launcher are generated. Umbriel and Luciole come from their own flakes, pinned to a release tag in `flake.nix`: when editing `umbriel.nix`, take keys and actions from that tag (`docs/user/` in the source, or `umbriel config schema` on a host), not from the website, which describes main. umbriel.nix repeats niri.nix's binds by hand in Umbriel's action names.
 
 **`disko/layout.nix`** is the one disk layout: ESP, root, optional swap, mounted by GPT partition label.
 

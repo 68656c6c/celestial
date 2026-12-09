@@ -46,6 +46,17 @@
       url = "github:xddxdd/nix-cachyos-kernel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Its NixOS module replaces nixpkgs' (disabledModules), its home-manager
+    # module writes the config. On release tags, which main does not follow
+    # (it renames keys); update-flake.yml moves them to the newest release.
+    umbriel = {
+      url = "github:noctalia-dev/umbriel/v1.0.0";
+      inputs.nixpkgs.follows = "unstable";
+    };
+    luciole = {
+      url = "github:noctalia-dev/luciole/v1.1.0";
+      inputs.nixpkgs.follows = "unstable";
+    };
     # Every extension on the VS Code Marketplace, as pkgs.nix-vscode-extensions
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";

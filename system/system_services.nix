@@ -5,6 +5,8 @@ let
 in
 {
   services = {
+    # Luciole's trash and remote folders
+    gvfs.enable = true;
     # sched_ext scheduler tuned for desktop latency, and automatic nice/ionice
     # for the usual suspects (compilers, steam, browsers) so the compositor wins
     scx-loader = {

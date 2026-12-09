@@ -40,8 +40,6 @@ in
   atuin = unstable.atuin;
   flameshot = unstable.flameshot;
   noctalia = unstable.noctalia;
-  umbriel = unstable.umbriel;
-  xdg-desktop-portal-umbriel = unstable.xdg-desktop-portal-umbriel;
   bitwarden-desktop = unstable.bitwarden-desktop;
   opencode = unstable.opencode;
   # The release nvfetcher found; unstable's own once it has caught up
