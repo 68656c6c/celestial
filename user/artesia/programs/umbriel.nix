@@ -55,6 +55,34 @@ let
     '';
   };
 
+  noctalia = osConfig.programs.noctalia.enable;
+  launcher = if noctalia then "noctalia msg panel-toggle launcher" else lib.getExe pkgs.fuzzel;
+  lock = if noctalia then "noctalia msg session lock" else "${lib.getExe pkgs.swaylock} -f";
+
+  # Umbriel has no screenshot UI of its own. grim, slurp and satty as in
+  # niri-annotate, so hosts without noctalia have them too.
+  umbrielScreenshot = pkgs.writeShellApplication {
+    name = "umbriel-screenshot";
+    runtimeInputs = [
+      pkgs.grim
+      pkgs.slurp
+      pkgs.satty
+      pkgs.wl-clipboard
+    ];
+    text = ''
+      region="$(slurp)" || exit 0
+      mkdir -p "${screenshots}"
+      if [ "''${1:-}" = annotate ]; then
+        grim -g "$region" - | satty --filename - --copy-command wl-copy \
+          --output-filename "${screenshots}/%Y%m%d-%H%M%S.png"
+      else
+        file="${screenshots}/$(date +%Y%m%d-%H%M%S).png"
+        grim -g "$region" "$file"
+        wl-copy <"$file"
+      fi
+    '';
+  };
+
   configText = pkgs.writeText "umbriel-config.toml" ''
     # noctalia's umbriel template writes its colours next to this file. Its
     # hook rewrites this table unless it reads exactly like this, and the
@@ -63,7 +91,7 @@ let
     files = ["noctalia.toml"]
 
     [general]
-    autostart = ${builtins.toJSON (lib.optional osConfig.programs.noctalia.enable "noctalia")}
+    autostart = ${builtins.toJSON (lib.optional noctalia "noctalia")}
     # A host that turned X11 off did so on sway
     xwayland = ${builtins.toJSON osConfig.programs.sway.xwayland.enable}
     show_cheatsheet = false
@@ -184,15 +212,16 @@ let
     "Mod+Shift+V" = { action = "spawn type-clipboard", repeat = false }
     "Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
 
-    "Mod+Space" = "spawn noctalia msg panel-toggle launcher"
-    # niri.nix writes the list this searches
-    "Mod+Slash" = "spawn noctalia msg panel-toggle launcher /keys"
-    "Mod+L" = "spawn noctalia msg session lock"
-    # Umbriel has no screenshot UI of its own
-    "Print" = { action = "spawn noctalia msg screenshot-region --directory ${screenshots}", repeat = false }
-    "Mod+Shift+P" = { action = "spawn noctalia msg screenshot-region --directory ${screenshots}", repeat = false }
-    "Shift+Print" = { action = "spawn noctalia msg screenshot-annotate --directory ${screenshots}", repeat = false }
-    "Mod+Shift+S" = { action = "spawn noctalia msg screenshot-annotate --directory ${screenshots}", repeat = false }
+    "Mod+Space" = "spawn ${launcher}"
+    "Mod+L" = "spawn ${lock}"
+    ${lib.optionalString noctalia ''
+      # niri.nix writes the list this searches
+      "Mod+Slash" = "spawn noctalia msg panel-toggle launcher /keys"
+    ''}
+    "Print" = { action = "spawn umbriel-screenshot", repeat = false }
+    "Mod+Shift+P" = { action = "spawn umbriel-screenshot", repeat = false }
+    "Shift+Print" = { action = "spawn umbriel-screenshot annotate", repeat = false }
+    "Mod+Shift+S" = { action = "spawn umbriel-screenshot annotate", repeat = false }
 
     "Mod+Left" = "window-focus-or-output-left"
     "Mod+Right" = "window-focus-or-output-right"
@@ -223,7 +252,10 @@ let
 in
 
 lib.mkIf osConfig.programs.umbriel.enable {
-  home.packages = [ umbrielPip ];
+  home.packages = [
+    umbrielPip
+    umbrielScreenshot
+  ];
 
   programs.umbriel = {
     enable = true;
