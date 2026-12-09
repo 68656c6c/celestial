@@ -8,10 +8,10 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.339";
+    version = "2.1.340";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.339/linux-x64/claude.zst";
-      sha256 = "sha256-3Y/F8cBfvZGQW0xHJS7N/yX1D1tYud4Bt3Jk9bJMrtg=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.340/linux-x64/claude.zst";
+      sha256 = "sha256-/uKYEolPWi+Ez03DuIhVWNWV2BDrC5zCP6sWSU/PEIM=";
     };
   };
   claude-desktop = {
@@ -24,10 +24,10 @@
   };
   epic-games-launcher = {
     pname = "epic-games-launcher";
-    version = "0.130.0%2Bge0f031e";
+    version = "0.132.0%2Bg6db2b82";
     src = fetchurl {
-      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.130.0%2Bge0f031e/Linux/EpicGamesLauncher-x86_64.AppImage";
-      sha256 = "sha256-90JImWtCgARa4uLMTEXJhZRioAm7LFW39KMuJ3DqYT4=";
+      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.132.0%2Bg6db2b82/Linux/EpicGamesLauncher-x86_64.AppImage";
+      sha256 = "sha256-otpwwaCJb3ShFzD2RjMVX2TATZDNzs7aLz9y3Ls5ddE=";
     };
   };
   helium = {
@@ -40,13 +40,13 @@
   };
   pangolin-cli = {
     pname = "pangolin-cli";
-    version = "0.24.0";
+    version = "0.24.1";
     src = fetchFromGitHub {
       owner = "fosrl";
       repo = "cli";
-      rev = "0.24.0";
+      rev = "0.24.1";
       fetchSubmodules = false;
-      sha256 = "sha256-txsIwmn270dAMPsXAOsnpGjAXu6AWgT4sFQR0Gruzrs=";
+      sha256 = "sha256-vn2XdMEQw9QN+psfizkV38/yCsEMtCKzZ/EGedQPYxI=";
     };
   };
   pangolin-client = {
