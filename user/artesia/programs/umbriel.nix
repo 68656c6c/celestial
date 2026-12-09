@@ -63,7 +63,9 @@ let
     files = ["noctalia.toml"]
 
     [general]
-    autostart = ["noctalia"]
+    autostart = ${builtins.toJSON (lib.optional osConfig.programs.noctalia.enable "noctalia")}
+    # A host that turned X11 off did so on sway
+    xwayland = ${builtins.toJSON osConfig.programs.sway.xwayland.enable}
     show_cheatsheet = false
 
     [environment]
