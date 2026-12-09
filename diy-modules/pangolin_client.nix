@@ -19,10 +19,9 @@ in
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
-    # The client points the system DNS at its own proxy with `resolvconf`. A
-    # unit's default PATH only has systemd's resolvconf, which talks to
-    # systemd-resolved; that is not running here and the call fails. Put the
-    # resolvconf this system really uses in front. The CLI is there so the
+    # The client points the system DNS at its own proxy with `resolvconf`.
+    # Put the resolvconf this system really uses in front, so the call keeps
+    # working whether or not systemd-resolved runs. The CLI is there so the
     # app finds it and does not offer to install one into /usr/local/bin.
     path = [
       config.networking.resolvconf.package
