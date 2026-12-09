@@ -8,11 +8,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-3Y/F8cBfvZGQW0xHJS7N/yX1D1tYud4Bt3Jk9bJMrtg=",
+            "sha256": "sha256-/uKYEolPWi+Ez03DuIhVWNWV2BDrC5zCP6sWSU/PEIM=",
             "type": "url",
-            "url": "https://downloads.claude.ai/claude-code-releases/2.1.339/linux-x64/claude.zst"
+            "url": "https://downloads.claude.ai/claude-code-releases/2.1.340/linux-x64/claude.zst"
         },
-        "version": "2.1.339"
+        "version": "2.1.340"
     },
     "claude-desktop": {
         "cargoLock": null,
@@ -38,11 +38,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-90JImWtCgARa4uLMTEXJhZRioAm7LFW39KMuJ3DqYT4=",
+            "sha256": "sha256-otpwwaCJb3ShFzD2RjMVX2TATZDNzs7aLz9y3Ls5ddE=",
             "type": "url",
-            "url": "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.130.0%2Bge0f031e/Linux/EpicGamesLauncher-x86_64.AppImage"
+            "url": "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.132.0%2Bg6db2b82/Linux/EpicGamesLauncher-x86_64.AppImage"
         },
-        "version": "0.130.0%2Bge0f031e"
+        "version": "0.132.0%2Bg6db2b82"
     },
     "helium": {
         "cargoLock": null,
@@ -73,12 +73,12 @@
             "name": null,
             "owner": "fosrl",
             "repo": "cli",
-            "rev": "0.24.0",
-            "sha256": "sha256-txsIwmn270dAMPsXAOsnpGjAXu6AWgT4sFQR0Gruzrs=",
+            "rev": "0.24.1",
+            "sha256": "sha256-vn2XdMEQw9QN+psfizkV38/yCsEMtCKzZ/EGedQPYxI=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "0.24.0"
+        "version": "0.24.1"
     },
     "pangolin-client": {
         "cargoLock": null,
