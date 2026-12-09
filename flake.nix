@@ -52,6 +52,10 @@
       url = "github:noctalia-dev/umbriel/v1.0.0";
       inputs.nixpkgs.follows = "unstable";
     };
+    luciole = {
+      url = "github:noctalia-dev/luciole/v1.1.0";
+      inputs.nixpkgs.follows = "unstable";
+    };
     # Every extension on the VS Code Marketplace, as pkgs.nix-vscode-extensions
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";

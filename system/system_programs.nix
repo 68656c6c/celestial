@@ -34,6 +34,7 @@ in
     };
     noctalia.recommendedServices.enable = true;
     umbriel.enable = true;
+    luciole.enable = true;
     sway = {
       wrapperFeatures.gtk = true;
       extraSessionCommands = lib.concatStrings (

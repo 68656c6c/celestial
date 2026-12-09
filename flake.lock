@@ -191,6 +191,27 @@
         "type": "github"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": [
+          "unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796736817,
+        "narHash": "sha256-xAcx7kw0XKDF33/76PbunuN19CEMWNm08Wsde/cvU48=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "cee9d89f85be28be2a7439f300edaccf13da9454",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "ref": "v1.1.0",
+        "repo": "luciole",
+        "type": "github"
+      }
+    },
     "millennium": {
       "inputs": {
         "millennium-src": "millennium-src",
@@ -337,6 +358,7 @@
         "disko": "disko",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
+        "luciole": "luciole",
         "millennium": "millennium",
         "niri-float-sticky": "niri-float-sticky",
         "nix-vscode-extensions": "nix-vscode-extensions",
