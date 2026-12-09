@@ -54,6 +54,14 @@ in
         "--ssh"
       ];
     };
+    # Daemon and app on every host; signing in and connecting stay per machine
+    mullvad-vpn = {
+      enable = true;
+      gui.enable = true;
+    };
+    # Mullvad, Tailscale MagicDNS and Pangolin's DNS proxy all expect it.
+    # NetworkManager hands it the DHCP servers; networking.nameservers become its global DNS.
+    resolved.enable = true;
     pipewire = {
       enable = true;
       alsa.enable = true;

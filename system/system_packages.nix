@@ -75,6 +75,7 @@ in
     brightnessctl
     playerctl
     bitwarden-desktop
+    mullvad-browser
     opencode
     opencode-claude-auth
     claude-code
