@@ -183,10 +183,14 @@ let
     "Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
 
     "Mod+Space" = "spawn noctalia msg panel-toggle launcher"
+    # niri.nix writes the list this searches
+    "Mod+Slash" = "spawn noctalia msg panel-toggle launcher /keys"
     "Mod+L" = "spawn noctalia msg session lock"
     # Umbriel has no screenshot UI of its own
     "Print" = { action = "spawn noctalia msg screenshot-region --directory ${screenshots}", repeat = false }
+    "Mod+Shift+P" = { action = "spawn noctalia msg screenshot-region --directory ${screenshots}", repeat = false }
     "Shift+Print" = { action = "spawn noctalia msg screenshot-annotate --directory ${screenshots}", repeat = false }
+    "Mod+Shift+S" = { action = "spawn noctalia msg screenshot-annotate --directory ${screenshots}", repeat = false }
 
     "Mod+Left" = "window-focus-or-output-left"
     "Mod+Right" = "window-focus-or-output-right"
@@ -219,15 +223,16 @@ in
 lib.mkIf osConfig.programs.umbriel.enable {
   home.packages = [ umbrielPip ];
 
-  # Umbriel has no releases yet and renames keys between snapshots. A config
-  # it rejects is replaced by its built-in defaults at login, so the build
-  # fails instead.
-  xdg.configFile."umbriel/config.toml".source =
-    pkgs.runCommand "umbriel-config.toml" { nativeBuildInputs = [ umbriel ]; }
-      ''
-        umbriel config validate -c ${configText}
-        cp ${configText} $out
-      '';
+  programs.umbriel = {
+    enable = true;
+    inherit (osConfig.programs.umbriel) package;
+    # A config Umbriel rejects at the first login leaves it on its built-in
+    # defaults, so the build fails instead.
+    settings = pkgs.runCommand "umbriel-config.toml" { nativeBuildInputs = [ umbriel ]; } ''
+      umbriel config validate -c ${configText}
+      cp ${configText} $out
+    '';
+  };
 
   # A portals.conf in ~/.config is read before the one the portal package
   # ships, so without this an Umbriel session gets the gtk-only common file

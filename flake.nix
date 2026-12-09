@@ -46,6 +46,12 @@
       url = "github:xddxdd/nix-cachyos-kernel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Its NixOS module replaces nixpkgs' (disabledModules), its home-manager
+    # module writes the config. Pinned to a release: main renames keys.
+    umbriel = {
+      url = "github:noctalia-dev/umbriel/v1.0.0";
+      inputs.nixpkgs.follows = "unstable";
+    };
     # Every extension on the VS Code Marketplace, as pkgs.nix-vscode-extensions
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
