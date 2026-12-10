@@ -8,61 +8,61 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.340";
+    version = "2.1.341";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.340/linux-x64/claude.zst";
-      sha256 = "sha256-/uKYEolPWi+Ez03DuIhVWNWV2BDrC5zCP6sWSU/PEIM=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.341/linux-x64/claude.zst";
+      sha256 = "sha256-v88LII22orxtaJEZQF8tbH8z6svCBePNYXk/D2E8u40=";
     };
   };
   claude-desktop = {
     pname = "claude-desktop";
-    version = "18.35363.2";
+    version = "18.57950.2";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.35363.2_amd64.deb";
-      sha256 = "sha256-Uk8SNfPVtJvNc1FWne91xXRBVdgdtPHC0FxC6U9A6kA=";
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_18.57950.2_amd64.deb";
+      sha256 = "sha256-3kJgefRGIEh9FZs2jTEp69a9iNl1bvnc60EEiW27uPQ=";
     };
   };
   epic-games-launcher = {
     pname = "epic-games-launcher";
-    version = "0.132.0%2Bg6db2b82";
+    version = "0.133.0%2Bg3dfbc8d";
     src = fetchurl {
-      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.132.0%2Bg6db2b82/Linux/EpicGamesLauncher-x86_64.AppImage";
-      sha256 = "sha256-otpwwaCJb3ShFzD2RjMVX2TATZDNzs7aLz9y3Ls5ddE=";
+      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.133.0%2Bg3dfbc8d/Linux/EpicGamesLauncher-x86_64.AppImage";
+      sha256 = "sha256-zOh2j+UFMbbJ0yMuCZv4/8oFSXlw+moowVI1sx8aA9o=";
     };
   };
   helium = {
     pname = "helium";
-    version = "0.22.7.1";
+    version = "0.23.1.1";
     src = fetchurl {
-      url = "https://github.com/imputnet/helium-linux/releases/download/0.22.7.1/helium-0.22.7.1-x86_64.AppImage";
-      sha256 = "sha256-3j75w3LG5p3eQM7SW8eG/z0/HmMDjElBF4wHDYqscD8=";
+      url = "https://github.com/imputnet/helium-linux/releases/download/0.23.1.1/helium-0.23.1.1-x86_64.AppImage";
+      sha256 = "sha256-wnixBfFwhBQCVGAizUwTXXyxfsbfLhK9olcHcfwMsLY=";
     };
   };
   pangolin-cli = {
     pname = "pangolin-cli";
-    version = "0.24.1";
+    version = "0.24.2";
     src = fetchFromGitHub {
       owner = "fosrl";
       repo = "cli";
-      rev = "0.24.1";
+      rev = "0.24.2";
       fetchSubmodules = false;
-      sha256 = "sha256-vn2XdMEQw9QN+psfizkV38/yCsEMtCKzZ/EGedQPYxI=";
+      sha256 = "sha256-FH16l95S+b78LISb9rpH8rj5TLLOq1HtjyqVzY7y934=";
     };
   };
   pangolin-client = {
     pname = "pangolin-client";
-    version = "0.4.0";
+    version = "0.4.2";
     src = fetchurl {
-      url = "https://github.com/fosrl/windows-linux/releases/download/linux-0.4.0/pangolin-client-amd64-0.4.0.tar.gz";
-      sha256 = "sha256-RPVWx3GsYLUbKKfdF4w6uNnWY0Tbq5RXgi1yU0nJIYw=";
+      url = "https://github.com/fosrl/windows-linux/releases/download/linux-0.4.2/pangolin-client-amd64-0.4.2.tar.gz";
+      sha256 = "sha256-TUH1gjiwThyDASNlEM7YCAudrLjJoKCh2OWUPIFUYNE=";
     };
   };
   zen-browser = {
     pname = "zen-browser";
-    version = "1.25.1b";
+    version = "1.26b";
     src = fetchurl {
-      url = "https://github.com/zen-browser/desktop/releases/download/1.25.1b/zen-x86_64.AppImage";
-      sha256 = "sha256-lsYhOJlevF8T/XyXvsighxhIvHjdcy3MiImOQBBAVkQ=";
+      url = "https://github.com/zen-browser/desktop/releases/download/1.26b/zen-x86_64.AppImage";
+      sha256 = "sha256-tniCEXAaTZNDDgwWVK1EEAJYvrZxNrGAR8UOSk8j70Y=";
     };
   };
 }
