@@ -26,14 +26,16 @@ let
     scale = ${builtins.toJSON m.scale}
   '') osConfig.host.monitors;
 
+  # A bare number names a workspace; --index is the position on the monitor,
+  # what niri's focus-workspace means
   workspaceBinds = lib.concatMapStrings (
     i:
     let
       key = toString (lib.mod i 10);
     in
     ''
-      "Mod+${key}" = "workspace-switch ${toString i}"
-      "Mod+Shift+${key}" = "window-move-to-workspace ${toString i}"
+      "Mod+${key}" = "workspace-switch --index ${toString i}"
+      "Mod+Shift+${key}" = "window-move-to-workspace --index ${toString i}"
     ''
   ) (lib.range 1 10);
 
