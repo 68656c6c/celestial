@@ -37,6 +37,7 @@ in
     qbittorrent
     obsidian
     mpv
+    moonlight-qt
     unzip
     btop # processes, cpu, memory
     ncdu # what is using the disk
