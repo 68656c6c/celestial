@@ -40,13 +40,13 @@
   };
   pangolin-cli = {
     pname = "pangolin-cli";
-    version = "0.24.2";
+    version = "0.24.3";
     src = fetchFromGitHub {
       owner = "fosrl";
       repo = "cli";
-      rev = "0.24.2";
+      rev = "0.24.3";
       fetchSubmodules = false;
-      sha256 = "sha256-FH16l95S+b78LISb9rpH8rj5TLLOq1HtjyqVzY7y934=";
+      sha256 = "sha256-tC2/VHUbyoF8A6sH0IGiiqbx6Kl53Y2tqZ0C/hOuMZw=";
     };
   };
   pangolin-client = {
