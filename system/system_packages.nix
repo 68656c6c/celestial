@@ -87,6 +87,7 @@ in
     blanket # background noise
     wdisplays
     pangolin-cli
+    parsec-bin
     pantheon.pantheon-agent-polkit
     diy.helium
     diy.zen-browser
