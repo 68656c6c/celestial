@@ -58,6 +58,7 @@ let
   };
 
   noctalia = osConfig.programs.noctalia.enable;
+  polkitAgent = "${pkgs.pantheon.pantheon-agent-polkit}/libexec/policykit-1-pantheon/io.elementary.desktop.agent-polkit";
   launcher = if noctalia then "noctalia msg panel-toggle launcher" else lib.getExe pkgs.fuzzel;
   lock = if noctalia then "noctalia msg session lock" else "${lib.getExe pkgs.swaylock} -f";
 
@@ -93,7 +94,7 @@ let
     files = ["noctalia.toml"]
 
     [general]
-    autostart = ${builtins.toJSON (lib.optional noctalia "noctalia")}
+    autostart = ${builtins.toJSON (lib.optional noctalia "noctalia" ++ [ polkitAgent ])}
     # A host that turned X11 off did so on sway
     xwayland = ${builtins.toJSON osConfig.programs.sway.xwayland.enable}
     show_cheatsheet = false
