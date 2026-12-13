@@ -511,7 +511,15 @@ lib.mkIf osConfig.programs.niri.enable {
       default-floating-position x=10 y=10 relative-to="bottom-right"
       open-focused false
     }
+    ${lib.optionalString osConfig.host.gaming.enable ''
 
+      // Proton games carry steam_app_<id>, and gamescope wraps whatever it runs.
+      window-rule {
+        match app-id=r#"^steam_app_\d+$"#
+        match app-id="^gamescope$"
+        open-fullscreen true
+      }
+    ''}
     binds {
     ${binds}
     }
