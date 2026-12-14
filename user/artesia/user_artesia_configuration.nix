@@ -24,11 +24,6 @@
     XCURSOR_SIZE = osConfig.host.cursor.size;
   };
 
-  services = {
-    # Discord rich presence: polls the process list, not worth the CPU on battery
-    arrpc.enable = !osConfig.host.laptop.enable;
-  };
-
   gtk = {
     gtk4.theme = null;
     enable = true;
