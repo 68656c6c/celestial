@@ -1,6 +1,12 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   session = import ../user/artesia/lib/session.nix;
+  umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   programs = {
@@ -33,7 +39,20 @@ in
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     };
     noctalia.recommendedServices.enable = true;
-    umbriel.enable = true;
+    umbriel = {
+      enable = true;
+      # Marked systemd-aware so graphical-session.target waits for the compositor;
+      # otherwise the portal starts first, with no desktop set, and has no ScreenCast.
+      package = pkgs.symlinkJoin {
+        inherit (umbriel) name passthru meta;
+        paths = [ umbriel ];
+        postBuild = ''
+          desktop=$out/share/wayland-sessions/umbriel.desktop
+          cp --remove-destination $(readlink -f $desktop) $desktop
+          substituteInPlace $desktop --replace-fail 'DesktopNames=Umbriel' 'DesktopNames=Umbriel;X-NIXOS-SYSTEMD-AWARE'
+        '';
+      };
+    };
     luciole.enable = true;
     sway = {
       wrapperFeatures.gtk = true;
