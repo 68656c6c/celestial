@@ -8,10 +8,10 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.346";
+    version = "2.1.347";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.346/linux-x64/claude.zst";
-      sha256 = "sha256-H3ZjV42wp2OpzClfQXb9z5xoDAGTRfSSWnfjX0OjVT4=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.347/linux-x64/claude.zst";
+      sha256 = "sha256-SKOi3F0uOEaKB7veJZCwQ8GFqpmoFoyAjrhDcyCNUz4=";
     };
   };
   claude-desktop = {
@@ -24,10 +24,10 @@
   };
   epic-games-launcher = {
     pname = "epic-games-launcher";
-    version = "0.134.0%2Bgbf12404";
+    version = "0.135.0%2Bg3516e57";
     src = fetchurl {
-      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.134.0%2Bgbf12404/Linux/EpicGamesLauncher-x86_64.AppImage";
-      sha256 = "sha256-ioc7iCLSI9WW7iVOiUISyX/7Y/PG0fYdyOXD2qfBTk0=";
+      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.135.0%2Bg3516e57/Linux/EpicGamesLauncher-x86_64.AppImage";
+      sha256 = "sha256-OZFVu6lagjwkVp61XESEEWo7RN66c5X6wNijNaN2eRQ=";
     };
   };
   helium = {
