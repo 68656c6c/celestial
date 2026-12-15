@@ -88,6 +88,7 @@ in
     wdisplays
     pangolin-cli
     parsec-bin
+    whatsapp-electron
     pantheon.pantheon-agent-polkit
     diy.helium
     diy.zen-browser
