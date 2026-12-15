@@ -182,6 +182,9 @@ stdenv.mkDerivation {
       --prefix PATH : ${lib.makeBinPath runtimeBins}
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs}
       --set-default ELECTRON_OZONE_PLATFORM_HINT auto
+      # Chromium picks libsecret only for desktops it knows (GNOME, KDE...);
+      # under niri or Umbriel it falls back to basic_text and safeStorage is off
+      --add-flags --password-store=gnome-libsecret
     )
   '';
 
