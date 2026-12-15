@@ -12,8 +12,6 @@ in
 
 {
   networking.hostName = "io";
-  # io takes its DNS from DHCP
-  networking.nameservers = [ ];
   host.disk.layout = "ext4";
   host.gpu = "nvidia";
   host.fastboot.enable = true;
