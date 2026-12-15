@@ -62,8 +62,12 @@ in
       gui.enable = true;
     };
     # Mullvad, Tailscale MagicDNS and Pangolin's DNS proxy all expect it.
-    # NetworkManager hands it the DHCP servers; networking.nameservers become its global DNS.
-    resolved.enable = true;
+    # DNS comes only from the links: DHCP at home, Tailscale or Pangolin away.
+    # Empty FallbackDNS drops systemd's built-in public resolvers.
+    resolved = {
+      enable = true;
+      settings.Resolve.FallbackDNS = [ ];
+    };
     pipewire = {
       enable = true;
       alsa.enable = true;

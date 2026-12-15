@@ -47,10 +47,6 @@ in
     networkmanager = {
       enable = true;
     };
-    nameservers = lib.mkDefault [
-      "1.1.1.1"
-      "1.0.0.1"
-    ];
     enableIPv6 = false;
     firewall = {
       enable = true;
