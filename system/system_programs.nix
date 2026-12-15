@@ -1,6 +1,12 @@
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
   session = import ../user/artesia/lib/session.nix;
+  umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   programs = {
@@ -33,7 +39,24 @@ in
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     };
     noctalia.recommendedServices.enable = true;
-    umbriel.enable = true;
+    umbriel = {
+      enable = true;
+      # ly's session wrapper starts nixos-fake-graphical-session.target for a
+      # desktop it doesn't list as systemd-aware, which releases the XDG
+      # autostart apps before Umbriel has a display. Umbriel orders
+      # graphical-session.target after itself, so mark it aware. Drop when
+      # nixpkgs' xsession-wrapper lists Umbriel.
+      package = pkgs.symlinkJoin {
+        inherit (umbriel) name passthru meta;
+        paths = [ umbriel ];
+        postBuild = ''
+          rm $out/share/wayland-sessions/umbriel.desktop
+          sed 's/^DesktopNames=.*/&;X-NIXOS-SYSTEMD-AWARE/' \
+            ${umbriel}/share/wayland-sessions/umbriel.desktop \
+            >$out/share/wayland-sessions/umbriel.desktop
+        '';
+      };
+    };
     luciole.enable = true;
     sway = {
       wrapperFeatures.gtk = true;
