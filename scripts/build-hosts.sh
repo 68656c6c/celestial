@@ -127,15 +127,22 @@ for host in "${hosts[@]}"; do
 
   echo "==> $host: evaluating"
   SECONDS=0
-  # shellcheck disable=SC2016  # a Nix expression, not a shell one
-  if ! paths="$(nix eval --raw --no-write-lock-file "$attr" --apply 'd: "${d.drvPath} ${d.outPath}"')"; then
+  # As an installable, not `nix eval --apply`: on a clean tree the eval
+  # cache answers a second run of the same commit at once.
+  if ! drv="$(nix path-info --derivation --no-write-lock-file "$attr")"; then
     echo "    evaluation failed" >&2
     failed+=("$host")
     continue
   fi
-  drv="${paths%% *}"
-  out="${paths##* }"
+  out="$(nix-store --query --outputs "$drv")"
   echo "    $out"
+  # The host's own caches (nyx only where it is used); attic is set up by
+  # the caller, it needs the tailnet first
+  host_caches="$(
+    nix eval --json --no-write-lock-file "$REPO_ROOT#nixosConfigurations.$host.config.nix.settings.substituters" |
+      jq -r --arg attic "$(jq -er .attic.server "$CACHES")" '[.[] | select(startswith($attic) | not)] | join(" ")'
+  )" || host_caches=""
+  caches=(--option extra-substituters "$host_caches")
   phase "$host" evaluate
 
   if in_cache "$out"; then
@@ -146,7 +153,7 @@ for host in "${hosts[@]}"; do
 
   echo "==> $host: building"
   # by derivation: the flake is not evaluated a second time
-  if ! nix build --no-link --print-build-logs "$drv^*"; then
+  if ! nix build --no-link --print-build-logs "${caches[@]}" "$drv^*"; then
     echo "    build failed" >&2
     phase "$host" "build (failed)"
     failed+=("$host")
