@@ -35,7 +35,8 @@ Environment:
   ATTIC_CACHE_URL  binary cache endpoint       (default: the attic server in caches.json/\$ATTIC_CACHE)
   ATTIC_UP         set to false when attic is out of reach: hosts are still built,
                    their CACHIX_PACKAGES go to cachix, and the run fails at the end (default: true)
-  PUSH             set to 0 to build only      (default: 1)
+  PUSH             set to 0 to push nothing and build only the real packages
+                   no cache has, not the glue or the closure  (default: 1)
 EOF
   exit 1
 }
@@ -151,9 +152,41 @@ for host in "${hosts[@]}"; do
     continue
   fi
 
+  targets=("$drv^*")
+  if [ "$DO_PUSH" != 1 ]; then
+    # Nothing is kept, so the closure need not be fetched: only what no
+    # cache has and is a real build. The glue (units, etc, system-path) is
+    # preferLocalBuild and allowSubstitutes = false, and building it would
+    # pull in the whole closure; pushed runs build it.
+    if ! dry="$(nix build --dry-run "${caches[@]}" "$drv^*" 2>&1)"; then
+      echo "$dry" >&2
+      echo "    dry run failed" >&2
+      failed+=("$host")
+      continue
+    fi
+    mapfile -t missing < <(sed -n 's|^  \(/nix/store/.*\.drv\)$|\1|p' <<<"$dry")
+    targets=()
+    if [ "${#missing[@]}" -gt 0 ]; then
+      mapfile -t targets < <(
+        nix derivation show "${missing[@]}" | jq -r '
+          (.derivations // .) | to_entries[]
+          | (.value.structuredAttrs // .value.env) as $a
+          | select(($a.preferLocalBuild // "") | tostring | IN("1", "true") | not)
+          | select(($a.allowSubstitutes // true) | tostring | IN("", "false") | not)
+          | "/nix/store/\(.key | ltrimstr("/nix/store/"))^*"'
+      )
+    fi
+    echo "    ${#missing[@]} derivations missing, ${#targets[@]} of them real builds"
+    if [ "${#targets[@]}" -eq 0 ]; then
+      phase "$host" "build (nothing to build)"
+      built+=("$host")
+      continue
+    fi
+  fi
+
   echo "==> $host: building"
   # by derivation: the flake is not evaluated a second time
-  if ! nix build --no-link --print-build-logs "${caches[@]}" "$drv^*"; then
+  if ! nix build --no-link --print-build-logs "${caches[@]}" "${targets[@]}"; then
     echo "    build failed" >&2
     phase "$host" "build (failed)"
     failed+=("$host")

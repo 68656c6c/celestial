@@ -1,7 +1,8 @@
 name: build-hosts
 
 # Builds every host and pushes the closures to attic, skipping hosts that
-# are already cached. Pull requests are built but not pushed. Hosts come
+# are already cached. Pull requests from this repository push too, so the
+# merge finds every host cached and has nothing left to build. Hosts come
 # from the folders under system/per_host.
 
 on:
@@ -22,9 +23,6 @@ on:
         description: Git ref to build
         type: string
         required: true
-
-env:
-  PUSH: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
 permissions:
   contents: read
@@ -83,6 +81,9 @@ jobs:
     env:
       # Dependabot pull requests run without repository secrets: no attic then
       HAS_ATTIC: ${{ secrets.ATTIC_TOKEN != '' }}
+      # Without the token (forks, Dependabot) nothing is pushed, and only the
+      # real packages are built, not the whole closure
+      PUSH: ${{ secrets.ATTIC_TOKEN != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '0' }}
     strategy:
       fail-fast: false
       matrix:
