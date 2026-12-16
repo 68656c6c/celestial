@@ -119,7 +119,9 @@ jobs:
           determinate: false
           extra-conf: |
             fallback = true
-            download-attempts = 3
+            # Nix backs off 0.25 s, doubling, per attempt: ten ride out about
+            # two minutes of attic not answering, three did not last a second
+            download-attempts = 10
             connect-timeout = 10
             stalled-download-timeout = 60
             # Every job of a run pulls from attic over the lab uplink at once:
