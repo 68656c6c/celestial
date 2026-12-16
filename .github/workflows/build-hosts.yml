@@ -31,7 +31,9 @@ permissions:
 
 concurrency:
   group: build-hosts-${{ inputs.ref || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A newer push to main supersedes the run before it: the hosts only ever
+  # follow the newest commit. update-flake waits on its own runs, so those stay.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
   # Fails the run without holding the builds back: a formatting slip
