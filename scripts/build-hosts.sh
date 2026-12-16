@@ -35,7 +35,8 @@ Environment:
   ATTIC_CACHE_URL  binary cache endpoint       (default: the attic server in caches.json/\$ATTIC_CACHE)
   ATTIC_UP         set to false when attic is out of reach: hosts are still built,
                    their CACHIX_PACKAGES go to cachix, and the run fails at the end (default: true)
-  PUSH             set to 0 to build only      (default: 1)
+  PUSH             set to 0 to push nothing and build only the real packages
+                   no cache has, not the glue or the closure  (default: 1)
 EOF
   exit 1
 }
@@ -127,15 +128,22 @@ for host in "${hosts[@]}"; do
 
   echo "==> $host: evaluating"
   SECONDS=0
-  # shellcheck disable=SC2016  # a Nix expression, not a shell one
-  if ! paths="$(nix eval --raw --no-write-lock-file "$attr" --apply 'd: "${d.drvPath} ${d.outPath}"')"; then
+  # As an installable, not `nix eval --apply`: on a clean tree the eval
+  # cache answers a second run of the same commit at once.
+  if ! drv="$(nix path-info --derivation --no-write-lock-file "$attr")"; then
     echo "    evaluation failed" >&2
     failed+=("$host")
     continue
   fi
-  drv="${paths%% *}"
-  out="${paths##* }"
+  out="$(nix-store --query --outputs "$drv")"
   echo "    $out"
+  # The host's own caches (nyx only where it is used); attic is set up by
+  # the caller, it needs the tailnet first
+  host_caches="$(
+    nix eval --json --no-write-lock-file "$REPO_ROOT#nixosConfigurations.$host.config.nix.settings.substituters" |
+      jq -r --arg attic "$(jq -er .attic.server "$CACHES")" '[.[] | select(startswith($attic) | not)] | join(" ")'
+  )" || host_caches=""
+  caches=(--option extra-substituters "$host_caches")
   phase "$host" evaluate
 
   if in_cache "$out"; then
@@ -144,9 +152,41 @@ for host in "${hosts[@]}"; do
     continue
   fi
 
+  targets=("$drv^*")
+  if [ "$DO_PUSH" != 1 ]; then
+    # Nothing is kept, so the closure need not be fetched: only what no
+    # cache has and is a real build. The glue (units, etc, system-path) is
+    # preferLocalBuild and allowSubstitutes = false, and building it would
+    # pull in the whole closure; pushed runs build it.
+    if ! dry="$(nix build --dry-run "${caches[@]}" "$drv^*" 2>&1)"; then
+      echo "$dry" >&2
+      echo "    dry run failed" >&2
+      failed+=("$host")
+      continue
+    fi
+    mapfile -t missing < <(sed -n 's|^  \(/nix/store/.*\.drv\)$|\1|p' <<<"$dry")
+    targets=()
+    if [ "${#missing[@]}" -gt 0 ]; then
+      mapfile -t targets < <(
+        nix derivation show "${missing[@]}" | jq -r '
+          (.derivations // .) | to_entries[]
+          | (.value.structuredAttrs // .value.env) as $a
+          | select(($a.preferLocalBuild // "") | tostring | IN("1", "true") | not)
+          | select(($a.allowSubstitutes // true) | tostring | IN("", "false") | not)
+          | "/nix/store/\(.key | ltrimstr("/nix/store/"))^*"'
+      )
+    fi
+    echo "    ${#missing[@]} derivations missing, ${#targets[@]} of them real builds"
+    if [ "${#targets[@]}" -eq 0 ]; then
+      phase "$host" "build (nothing to build)"
+      built+=("$host")
+      continue
+    fi
+  fi
+
   echo "==> $host: building"
   # by derivation: the flake is not evaluated a second time
-  if ! nix build --no-link --print-build-logs "$drv^*"; then
+  if ! nix build --no-link --print-build-logs "${caches[@]}" "${targets[@]}"; then
     echo "    build failed" >&2
     phase "$host" "build (failed)"
     failed+=("$host")
