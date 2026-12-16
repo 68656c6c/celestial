@@ -118,13 +118,15 @@ jobs:
           determinate: false
           extra-conf: |
             fallback = true
-            download-attempts = 8
+            download-attempts = 3
             connect-timeout = 10
             stalled-download-timeout = 60
-            # a run is mostly downloading the closure into an empty store:
-            # more at once than the defaults of 16 and 25
-            max-substitution-jobs = 64
-            http-connections = 128
+            # Every job of a run pulls from attic over the lab uplink at once:
+            # 128 connections each got 500s and HTTP/2 stream resets from it,
+            # and stalls of over an hour. HTTP/1.1 and fewer at a time.
+            http2 = false
+            max-substitution-jobs = 24
+            http-connections = 32
             extra-substituters = ${{ steps.caches.outputs.substituters }}
             extra-trusted-public-keys = ${{ steps.caches.outputs.keys }}
 
