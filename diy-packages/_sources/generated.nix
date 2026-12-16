@@ -8,26 +8,26 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.347";
+    version = "2.1.348";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.347/linux-x64/claude.zst";
-      sha256 = "sha256-SKOi3F0uOEaKB7veJZCwQ8GFqpmoFoyAjrhDcyCNUz4=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.348/linux-x64/claude.zst";
+      sha256 = "sha256-xv7Xy1TbL6Yx3aGMSfr7vAusgKrslzk9kJNX6YecA/k=";
     };
   };
   claude-desktop = {
     pname = "claude-desktop";
-    version = "19.9903.1";
+    version = "19.28495.1";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.9903.1_amd64.deb";
-      sha256 = "sha256-i2Fb7nNWBjZIq8yvjoITv9C+oJX1f7JUFdCrIHozOuM=";
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.28495.1_amd64.deb";
+      sha256 = "sha256-7gNp7lCd9oaaYYHqPPJdCBWo+4AomatZUbJi5Gj1sBE=";
     };
   };
   epic-games-launcher = {
     pname = "epic-games-launcher";
-    version = "0.135.0%2Bg3516e57";
+    version = "0.136.1%2Bg832208c";
     src = fetchurl {
-      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.135.0%2Bg3516e57/Linux/EpicGamesLauncher-x86_64.AppImage";
-      sha256 = "sha256-OZFVu6lagjwkVp61XESEEWo7RN66c5X6wNijNaN2eRQ=";
+      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.136.1%2Bg832208c/Linux/EpicGamesLauncher-x86_64.AppImage";
+      sha256 = "sha256-uojeRgLTjtApDHfcdUdwi1hTpXTvWwEoKw6IWfEJqmA=";
     };
   };
   helium = {
