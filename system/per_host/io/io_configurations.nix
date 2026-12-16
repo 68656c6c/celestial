@@ -90,6 +90,7 @@ in
 
   virtualisation.libvirtd = {
     enable = true;
+    qemu.package = pkgs.qemu_kvm;
     qemu.swtpm.enable = true;
   };
   users.users.artesia.extraGroups = [ "libvirtd" ];
