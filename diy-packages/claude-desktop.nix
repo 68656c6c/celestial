@@ -52,7 +52,7 @@
   OVMF,
   pango,
   pipewire,
-  qemu,
+  qemu_kvm,
   systemd,
   trash-cli,
   vulkan-loader,
@@ -108,10 +108,11 @@ let
     libxcb
   ];
 
-  # qemu and the firmware run the Cowork VM
+  # qemu and the firmware run the Cowork VM, an x86_64 guest: qemu_kvm, not
+  # every emulated architecture (1 GB against 0.4)
   runtimeBins = [
     glib
-    qemu
+    qemu_kvm
     trash-cli
     xdg-utils
   ];
