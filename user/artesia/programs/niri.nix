@@ -59,10 +59,9 @@ let
     key: title: action:
     mediaKey key title action // { props = "allow-when-locked=true repeat=false"; };
 
-  # Every bind is written here once. niri's config, its hotkey overlay
-  # (Mod+Shift+Slash) and the searchable list in the noctalia launcher
-  # (Mod+Slash) are generated from this table. A bind without a title is
-  # listed nowhere; `overlay = false` keeps one out of niri's overlay, which
+  # Every bind is written here once. niri's config and its hotkey overlay
+  # (Mod+Shift+Slash) are generated from this table. A bind without a title
+  # is listed nowhere; `overlay = false` keeps one out of niri's overlay, which
   # is a single column that does not scroll.
   bindGroups = [
     {
@@ -82,11 +81,6 @@ let
           key = "Mod+Space";
           title = "Application launcher";
           action = ''spawn "noctalia" "msg" "panel-toggle" "launcher"'';
-        }
-        {
-          key = "Mod+Slash";
-          title = "Search hotkeys";
-          action = ''spawn "noctalia" "msg" "panel-toggle" "launcher" "/keys"'';
         }
         {
           key = "Mod+Shift+Slash";
@@ -284,13 +278,6 @@ let
   binds = lib.concatMapStringsSep "\n\n" (
     g: lib.concatMapStringsSep "\n" (line: "  ${line}") ([ "// ${g.group}" ] ++ map bindLine g.binds)
   ) bindGroups;
-
-  hotkeys = pkgs.writeText "niri-hotkeys.tsv" (
-    lib.concatMapStrings (
-      g:
-      lib.concatMapStrings (b: "${b.title}\t${b.key} · ${g.group}\n") (lib.filter (b: b ? title) g.binds)
-    ) bindGroups
-  );
 
   # Bitwarden popouts (unlock, passkey picker, ...) as an overlay instead of a
   # tiled column. Firefox-based browsers prefix extension windows with
@@ -526,17 +513,4 @@ lib.mkIf osConfig.programs.niri.enable {
 
     include optional=true "noctalia.kdl"
   '';
-
-  xdg.configFile."noctalia/hotkeys.toml" = lib.mkIf osConfig.programs.noctalia.enable {
-    source = (pkgs.formats.toml { }).generate "noctalia-hotkeys.toml" {
-      shell.launcher.dmenu.entry.keys = {
-        command = "${pkgs.coreutils}/bin/cat ${hotkeys}";
-        # Without an exec, enter copies the row to the clipboard.
-        exec = "true";
-        glyph = "keyboard";
-        label = "Hotkeys";
-        prefix = "keys";
-      };
-    };
-  };
 }

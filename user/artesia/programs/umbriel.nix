@@ -217,10 +217,6 @@ let
 
     "Mod+Space" = "spawn ${launcher}"
     "Mod+L" = "spawn ${lock}"
-    ${lib.optionalString noctalia ''
-      # niri.nix writes the list this searches
-      "Mod+Slash" = "spawn noctalia msg panel-toggle launcher /keys"
-    ''}
     "Print" = { action = "spawn umbriel-screenshot", repeat = false }
     "Mod+Shift+P" = { action = "spawn umbriel-screenshot", repeat = false }
     "Shift+Print" = { action = "spawn umbriel-screenshot annotate", repeat = false }
