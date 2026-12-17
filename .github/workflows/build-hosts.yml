@@ -1,9 +1,10 @@
 name: build-hosts
 
-# Builds every host and pushes the closures to attic, skipping hosts that
-# are already cached. Pull requests from this repository push too, so the
-# merge finds every host cached and has nothing left to build. Hosts come
-# from the folders under system/per_host.
+# Evaluates every host and builds what no cache has, leaving out the glue
+# that assembles a system (units, etc, system-path): each host builds its own
+# on upgrade. What is built goes to attic. Pull requests from this repository
+# push too, so the merge has nothing left to build. Hosts come from the
+# folders under system/per_host.
 
 on:
   push:
@@ -74,109 +75,6 @@ jobs:
           echo "hosts=$hosts" >> "$GITHUB_OUTPUT"
           echo "building: $hosts"
 
-  # The store every build job restores first: the paths all hosts share
-  # (about 4.4 GiB compressed, under GitHub's 10 GB per repository), the
-  # flake inputs and the attic client. One per flake.lock, made from main
-  # only, so pull requests can read it and nothing a branch built gets in.
-  base:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    permissions:
-      contents: read
-      # to purge the bases of earlier locks
-      actions: write
-    steps:
-      - uses: wimpysworld/nothing-but-nix@b2574ec1cf1462bee0a34de0fb6ff11ad3c43cb2 # 2026-06-19
-        with:
-          root-safe-haven: 12288
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.ref }}
-          persist-credentials: false
-
-      - name: Read the cache settings
-        id: caches
-        env:
-          ATTIC_PUBLIC_URL: ${{ vars.ATTIC_PUBLIC_URL }}
-        run: |
-          server="${ATTIC_PUBLIC_URL:-$(jq -er .attic.server caches.json)}"
-          cache="$(jq -er .attic.cache caches.json)"
-          {
-            echo "attic-server=$server"
-            echo "attic-cache=$cache"
-            echo "attic-url=$server/$cache"
-            jq -er '"substituters=\(.cachix.url) \(.nyx.url)"' caches.json
-            jq -er '"keys=\(.attic.key) \(.cachix.key) \(.nyx.key)"' caches.json
-          } >> "$GITHUB_OUTPUT"
-
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
-        with:
-          extra_nix_config: |
-            download-attempts = 10
-            connect-timeout = 10
-            stalled-download-timeout = 60
-            http2 = false
-            max-substitution-jobs = 24
-            http-connections = 32
-            extra-substituters = ${{ steps.caches.outputs.substituters }}
-            extra-trusted-public-keys = ${{ steps.caches.outputs.keys }}
-
-      - name: Is this lock's base saved already
-        id: lookup
-        uses: nix-community/cache-nix-action/restore@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
-        with:
-          primary-key: nix-base-${{ hashFiles('flake.lock') }}
-          lookup-only: true
-
-      # attic holds the shared packages CI built (zen, helium, claude-code);
-      # without it they are left out of the base, not fatal
-      - uses: ./.github/actions/attic
-        id: attic
-        if: steps.lookup.outputs.hit-primary-key != 'true'
-        continue-on-error: true
-        timeout-minutes: 10
-        with:
-          public-url: ${{ steps.caches.outputs.attic-server }}
-          cache: ${{ steps.caches.outputs.attic-cache }}
-          attic-token: ${{ secrets.ATTIC_TOKEN }}
-          tailscale-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          tailscale-secret: ${{ secrets.TS_OAUTH_SECRET }}
-
-      - name: Fetch what every host shares
-        if: steps.lookup.outputs.hit-primary-key != 'true'
-        env:
-          NIX_CONFIG: ${{ steps.attic.outcome == 'success' && format('extra-substituters = {0}?priority=45', steps.caches.outputs.attic-url) || '' }}
-        run: |
-          nix flake archive --no-write-lock-file
-          hosts="$(nix eval --raw --no-write-lock-file .#nixosConfigurations \
-            --apply 'ns: builtins.concatStringsSep " " (builtins.attrNames ns)')"
-          common=""
-          for host in $hosts; do
-            drv="$(nix path-info --derivation --no-write-lock-file ".#nixosConfigurations.$host.config.system.build.toplevel")"
-            # the paths a build of this host would fetch, not the ones it builds
-            paths="$(nix build --dry-run "$drv^*" 2>&1 |
-              awk '/will be fetched/ { f = 1; next } /will be built/ { f = 0 } f && $1 ~ "^/nix/store/" { print $1 }' | sort)"
-            if [ -z "$common" ]; then common="$paths"; else common="$(comm -12 <(echo "$common") <(echo "$paths"))"; fi
-            echo "$host: $(wc -l <<<"$paths") paths, $(wc -l <<<"$common") shared so far"
-          done
-          # what no cache answers for is left out
-          xargs -r nix build --no-link --keep-going <<<"$common" || true
-          # the attic action builds it from nixpkgs on every job otherwise
-          nix build --no-link --inputs-from . nixpkgs#attic-client
-          du -sh /nix/store
-
-      - name: Save the shared store
-        if: steps.lookup.outputs.hit-primary-key != 'true'
-        uses: nix-community/cache-nix-action/save@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
-        with:
-          primary-key: nix-base-${{ hashFiles('flake.lock') }}
-          purge: true
-          purge-prefixes: nix-base-
-          purge-created: 0
-          purge-primary-key: never
-
   build:
     needs: hosts
     runs-on: ubuntu-latest
@@ -184,19 +82,15 @@ jobs:
     env:
       # Dependabot pull requests run without repository secrets: no attic then
       HAS_ATTIC: ${{ secrets.ATTIC_TOKEN != '' }}
-      # Without the token (forks, Dependabot) nothing is pushed, and only the
-      # real packages are built, not the whole closure
+      # Without the token (forks, Dependabot) nothing is pushed
       PUSH: ${{ secrets.ATTIC_TOKEN != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '0' }}
     strategy:
       fail-fast: false
       matrix:
         host: ${{ fromJSON(needs.hosts.outputs.hosts) }}
     steps:
-      # A hosted runner has ~14 GB free, a NixOS closure needs more. / keeps
-      # 12 GB: the store cache downloads there before it is unpacked.
+      # A hosted runner has ~14 GB free, the inputs of a large build can need more
       - uses: wimpysworld/nothing-but-nix@b2574ec1cf1462bee0a34de0fb6ff11ad3c43cb2 # 2026-06-19
-        with:
-          root-safe-haven: 12288
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -220,7 +114,6 @@ jobs:
             jq -er '"keys=\(.attic.key) \(.cachix.key) \(.nyx.key)"' caches.json
           } >> "$GITHUB_OUTPUT"
 
-      # cache-nix-action supports this installer, not nix-installer-action
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
         with:
           extra_nix_config: |
@@ -239,16 +132,7 @@ jobs:
             extra-substituters = ${{ steps.caches.outputs.substituters }}
             extra-trusted-public-keys = ${{ steps.caches.outputs.keys }}
 
-      # What every host shares, the flake inputs and the attic client, saved
-      # by the base job from main. A pull request reads main's caches. An
-      # older base (the lock moved) still beats an empty store.
-      - name: Restore the shared store
-        uses: nix-community/cache-nix-action/restore@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
-        with:
-          primary-key: nix-base-${{ hashFiles('flake.lock') }}
-          restore-prefixes-first-match: nix-base-
-
-      # Not fatal here: without attic the host is still built and goes to
+      # Not fatal here: without attic the packages are still built and go to
       # cachix, and the script fails the job afterwards.
       - uses: ./.github/actions/attic
         id: attic
@@ -267,7 +151,6 @@ jobs:
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
           ATTIC_UP: ${{ steps.attic.outcome == 'success' }}
           ATTIC_CACHE: ${{ steps.caches.outputs.attic-cache }}
-          ATTIC_CACHE_URL: ${{ steps.caches.outputs.attic-url }}
           # attic serves downloads only once it answered, and after cachix:
           # both hold what CI built, cachix is a CDN and attic sits behind
           # the lab's uplink, which every job of the run shares

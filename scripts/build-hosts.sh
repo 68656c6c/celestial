@@ -4,7 +4,6 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CACHES="$REPO_ROOT/caches.json"
 CACHE_NAME="${ATTIC_CACHE:-$(jq -er .attic.cache "$CACHES")}"
-CACHE_URL="${ATTIC_CACHE_URL:-$(jq -er .attic.server "$CACHES")/$CACHE_NAME}"
 DO_PUSH="${PUSH:-1}"
 # caches.json has the cachix URL, a push takes the name: https://<name>.cachix.org
 CACHIX_NAME="${CACHIX_CACHE:-$(jq -er '.cachix.url | ltrimstr("https://") | split(".")[0]' "$CACHES")}"
@@ -23,8 +22,9 @@ usage() {
   cat >&2 <<EOF
 Usage: $0 [host...]
 
-Builds each host's system closure and pushes it to the attic cache, skipping
-hosts whose toplevel is already present. With no arguments, does every host.
+Builds what each host needs that no cache has, leaving out the glue every
+host builds for itself (units, etc, system-path), and pushes it to the attic
+cache. With no arguments, does every host.
 
 Environment:
   CACHIX_AUTH_TOKEN  when set, or after \`cachix authtoken\`, the packages named in
@@ -32,11 +32,9 @@ Environment:
   CACHIX_PACKAGES  package names for cachix    (default: $CACHIX_PACKAGES)
   CACHIX_CACHE     cachix cache name           (default: from caches.json)
   ATTIC_CACHE      cache name for attic push   (default: from caches.json)
-  ATTIC_CACHE_URL  binary cache endpoint       (default: the attic server in caches.json/\$ATTIC_CACHE)
-  ATTIC_UP         set to false when attic is out of reach: hosts are still built,
-                   their CACHIX_PACKAGES go to cachix, and the run fails at the end (default: true)
-  PUSH             set to 0 to push nothing and build only the real packages
-                   no cache has, not the glue or the closure  (default: 1)
+  ATTIC_UP         set to false when attic is out of reach: packages are still built,
+                   the CACHIX_PACKAGES among them go to cachix, and the run fails at the end (default: true)
+  PUSH             set to 0 to build without pushing anything  (default: 1)
 EOF
   exit 1
 }
@@ -62,27 +60,23 @@ has_narinfo() {
   [ "$code" = "200" ]
 }
 
-in_cache() {
-  [ "$HAVE_ATTIC" = true ] && has_narinfo "$CACHE_URL" "$1"
-}
-
-# The toplevel goes last and alone. Its narinfo is what in_cache reads, and
-# attic uploads a closure in no particular order: pushed in one go, a push
-# that dies halfway can leave the toplevel there without what it refers to.
+# What the built paths refer to goes first, they go last. attic uploads in no
+# particular order: pushed in one go, a push that dies halfway can leave a
+# package there without its references, and a host would take it.
 push_attic() {
-  local out="$1"
-  nix-store -qR "$out" | grep -vxF -- "$out" | attic push --stdin --no-closure "$CACHE_NAME" \
-    && attic push --no-closure "$CACHE_NAME" "$out"
+  nix-store -qR "$@" | grep -vxF -f <(printf '%s\n' "$@") | attic push --stdin --no-closure "$CACHE_NAME" \
+    && attic push --no-closure "$CACHE_NAME" "$@"
 }
 
-# The named packages in a host's closure that cachix lacks. cachix leaves out
-# what cache.nixos.org has, so their dependencies cost nothing there.
+# The named packages among the built paths' closure that cachix lacks.
+# cachix leaves out what cache.nixos.org has, so their dependencies cost
+# nothing there.
 push_cachix() {
-  local out="$1" path
+  local path
   local -a missing=()
   while IFS= read -r path; do
     has_narinfo "$CACHIX_URL" "$path" || missing+=("$path")
-  done < <(nix-store -qR "$out" | grep -E "^/nix/store/[a-z0-9]+-(${CACHIX_PACKAGES// /|})" || true)
+  done < <(nix-store -qR "$@" | grep -E "^/nix/store/[a-z0-9]+-(${CACHIX_PACKAGES// /|})" || true)
   [ "${#missing[@]}" -gt 0 ] || return 0
   printf '    %s\n' "${missing[@]}"
   nix run --inputs-from "$REPO_ROOT" nixpkgs#cachix -- push "$CACHIX_NAME" "${missing[@]}"
@@ -135,8 +129,6 @@ for host in "${hosts[@]}"; do
     failed+=("$host")
     continue
   fi
-  out="$(nix-store --query --outputs "$drv")"
-  echo "    $out"
   # The host's own caches (nyx only where it is used); attic is set up by
   # the caller, it needs the tailnet first
   host_caches="$(
@@ -146,59 +138,45 @@ for host in "${hosts[@]}"; do
   caches=(--option extra-substituters "$host_caches")
   phase "$host" evaluate
 
-  if in_cache "$out"; then
-    echo "    already in $CACHE_NAME, nothing to do"
+  # What no cache has, and of that only the real builds. The glue (units,
+  # etc, system-path) is preferLocalBuild and allowSubstitutes = false:
+  # every host builds its own on upgrade, and building it here would pull in
+  # the whole closure.
+  if ! dry="$(nix build --dry-run "${caches[@]}" "$drv^*" 2>&1)"; then
+    echo "$dry" >&2
+    echo "    dry run failed" >&2
+    failed+=("$host")
+    continue
+  fi
+  mapfile -t missing < <(sed -n 's|^  \(/nix/store/.*\.drv\)$|\1|p' <<<"$dry")
+  targets=()
+  if [ "${#missing[@]}" -gt 0 ]; then
+    mapfile -t targets < <(nix derivation show "${missing[@]}" | jq -r -f "$REPO_ROOT/scripts/real-builds.jq")
+  fi
+  echo "    ${#missing[@]} derivations missing, ${#targets[@]} of them real builds"
+  phase "$host" "dry run"
+  if [ "${#targets[@]}" -eq 0 ]; then
     skipped+=("$host")
     continue
   fi
-
-  targets=("$drv^*")
-  if [ "$DO_PUSH" != 1 ]; then
-    # Nothing is kept, so the closure need not be fetched: only what no
-    # cache has and is a real build. The glue (units, etc, system-path) is
-    # preferLocalBuild and allowSubstitutes = false, and building it would
-    # pull in the whole closure; pushed runs build it.
-    if ! dry="$(nix build --dry-run "${caches[@]}" "$drv^*" 2>&1)"; then
-      echo "$dry" >&2
-      echo "    dry run failed" >&2
-      failed+=("$host")
-      continue
-    fi
-    mapfile -t missing < <(sed -n 's|^  \(/nix/store/.*\.drv\)$|\1|p' <<<"$dry")
-    targets=()
-    if [ "${#missing[@]}" -gt 0 ]; then
-      mapfile -t targets < <(
-        nix derivation show "${missing[@]}" | jq -r '
-          (.derivations // .) | to_entries[]
-          | (.value.structuredAttrs // .value.env) as $a
-          | select(($a.preferLocalBuild // "") | tostring | IN("1", "true") | not)
-          | select(($a.allowSubstitutes // true) | tostring | IN("", "false") | not)
-          | "/nix/store/\(.key | ltrimstr("/nix/store/"))^*"'
-      )
-    fi
-    echo "    ${#missing[@]} derivations missing, ${#targets[@]} of them real builds"
-    if [ "${#targets[@]}" -eq 0 ]; then
-      phase "$host" "build (nothing to build)"
-      built+=("$host")
-      continue
-    fi
-  fi
+  printf '      %s\n' "${targets[@]}"
 
   echo "==> $host: building"
   # by derivation: the flake is not evaluated a second time
-  if ! nix build --no-link --print-build-logs "${caches[@]}" "${targets[@]}"; then
+  if ! nix build --no-link --print-build-logs "${caches[@]}" "${targets[@]/%/^*}"; then
     echo "    build failed" >&2
     phase "$host" "build (failed)"
     failed+=("$host")
     continue
   fi
   phase "$host" build
+  mapfile -t outs < <(nix-store --query --outputs "${targets[@]}")
 
   if [ "$DO_PUSH" = 1 ]; then
     attic_ok=1
     if [ "$HAVE_ATTIC" = true ]; then
       echo "==> $host: pushing"
-      if ! push_attic "$out"; then
+      if ! push_attic "${outs[@]}"; then
         echo "    push failed" >&2
         attic_ok=0
       fi
@@ -210,7 +188,7 @@ for host in "${hosts[@]}"; do
     # network. Not fatal, attic is the real one.
     if [ "$HAVE_CACHIX" = 1 ]; then
       echo "==> $host: slow packages to cachix"
-      if ! push_cachix "$out"; then
+      if ! push_cachix "${outs[@]}"; then
         not_on_cachix+=("$host")
       fi
       phase "$host" "cachix push"
