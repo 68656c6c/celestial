@@ -3,8 +3,9 @@ name: build-hosts
 # Evaluates every host and builds what no cache has, leaving out the glue
 # that assembles a system (units, etc, system-path): each host builds its own
 # on upgrade. What is built goes to attic. Pull requests from this repository
-# push too, so the merge has nothing left to build. Hosts come from the
-# folders under system/per_host.
+# push too, so the merge has nothing left to build. With `full` (update-flake
+# asks for it on the weekly lock bump) each system is assembled as well, and
+# not pushed. Hosts come from the folders under system/per_host.
 
 on:
   push:
@@ -18,12 +19,21 @@ on:
       - "**.md"
       - docs/**
   workflow_dispatch:
+    inputs:
+      full:
+        description: Also assemble each host's whole system
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
         description: Git ref to build
         type: string
         required: true
+      full:
+        description: Also assemble each host's whole system
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -158,4 +168,7 @@ jobs:
           # through the environment, not pasted into the script: the name is a
           # folder name from the checkout, which on a pull request is anyone's
           HOST: ${{ matrix.host }}
+          # update-flake asks for it on the weekly lock bump: the safety net for
+          # what only a full build shows (activation, /etc collisions)
+          FULL: ${{ inputs.full && '1' || '0' }}
         run: ./scripts/build-hosts.sh "$HOST"

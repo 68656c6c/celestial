@@ -5,6 +5,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CACHES="$REPO_ROOT/caches.json"
 CACHE_NAME="${ATTIC_CACHE:-$(jq -er .attic.cache "$CACHES")}"
 DO_PUSH="${PUSH:-1}"
+FULL="${FULL:-0}"
 # caches.json has the cachix URL, a push takes the name: https://<name>.cachix.org
 CACHIX_NAME="${CACHIX_CACHE:-$(jq -er '.cachix.url | ltrimstr("https://") | split(".")[0]' "$CACHES")}"
 CACHIX_URL="https://$CACHIX_NAME.cachix.org"
@@ -35,6 +36,8 @@ Environment:
   ATTIC_UP         set to false when attic is out of reach: packages are still built,
                    the CACHIX_PACKAGES among them go to cachix, and the run fails at the end (default: true)
   PUSH             set to 0 to build without pushing anything  (default: 1)
+  FULL             set to 1 to also build each host's whole system, glue included,
+                   to prove it assembles. The glue is not pushed  (default: 0)
 EOF
   exit 1
 }
@@ -80,6 +83,18 @@ push_cachix() {
   [ "${#missing[@]}" -gt 0 ] || return 0
   printf '    %s\n' "${missing[@]}"
   nix run --inputs-from "$REPO_ROOT" nixpkgs#cachix -- push "$CACHIX_NAME" "${missing[@]}"
+}
+
+# The safety net: the system as a host would assemble it. Fetches the whole
+# closure, so only on request.
+assemble() {
+  echo "==> $1: assembling the system"
+  if ! nix build --no-link "${caches[@]}" "$2^*"; then
+    echo "    system failed to assemble" >&2
+    phase "$1" "assemble (failed)"
+    return 1
+  fi
+  phase "$1" assemble
 }
 
 hosts=("$@")
@@ -156,6 +171,10 @@ for host in "${hosts[@]}"; do
   echo "    ${#missing[@]} derivations missing, ${#targets[@]} of them real builds"
   phase "$host" "dry run"
   if [ "${#targets[@]}" -eq 0 ]; then
+    if [ "$FULL" = 1 ] && ! assemble "$host" "$drv"; then
+      failed+=("$host")
+      continue
+    fi
     skipped+=("$host")
     continue
   fi
@@ -199,6 +218,10 @@ for host in "${hosts[@]}"; do
     fi
   fi
 
+  if [ "$FULL" = 1 ] && ! assemble "$host" "$drv"; then
+    failed+=("$host")
+    continue
+  fi
   built+=("$host")
 done
 

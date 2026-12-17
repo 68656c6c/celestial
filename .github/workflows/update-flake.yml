@@ -7,7 +7,9 @@ name: update-flake
 # cached before a pull request exists or moves: the commit is built on
 # <branch>-candidate and only then becomes the branch and a PR, which is
 # merged straight away: the hosts pick it up within the hour. No PR means the
-# build failed, an open one that it did not merge cleanly. The build is called
+# build failed, an open one that it did not merge cleanly. On
+# update/flake-lock every host's whole system is assembled as well, the
+# weekly proof that the glue the hosts build still comes together. The build is called
 # from here on purpose: a push made with GITHUB_TOKEN never triggers other
 # workflows.
 
@@ -184,6 +186,7 @@ jobs:
     uses: ./.github/workflows/build-hosts.yml
     with:
       ref: ${{ needs.update.outputs.branch }}-candidate
+      full: ${{ needs.update.outputs.branch == 'update/flake-lock' }}
     secrets: inherit
 
   pull-request:
