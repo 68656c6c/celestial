@@ -104,73 +104,86 @@ let
   evaluates = (builtins.tryEval eac.system.build.toplevel.drvPath).success;
   toplevel = eac.system.build.toplevel;
 
-  install = pkgs.writeShellApplication {
-    name = "eac-boot-install";
-    runtimeInputs = with pkgs; [
-      coreutils
-      efibootmgr
-      findutils
-      gnugrep
-      util-linux
-    ];
-    text = ''
-      dest=${esp}/EFI/cachyos-eac
-      mkdir -p "$dest" ${esp}/loader/entries
+  # Both refer to the EAC system, so they are glue: built on io, where it is
+  # assembled. A real build here would have CI fetch its whole closure.
+  glue =
+    drv:
+    drv.overrideAttrs {
+      preferLocalBuild = true;
+      allowSubstitutes = false;
+    };
 
-      # never signed again here: CachyOS's signature is the point
-      cmp -s ${packages.systemd-boot-cachyos-signed}/systemd-bootx64.efi "$dest/systemd-bootx64.efi" \
-        || install -m 0644 ${packages.systemd-boot-cachyos-signed}/systemd-bootx64.efi "$dest/systemd-bootx64.efi"
-    ''
-    + lib.optionalString evaluates ''
-      kernel="$(basename "$(dirname "$(readlink -f ${toplevel}/kernel)")").efi"
-      initrd="$(basename "$(dirname "$(readlink -f ${toplevel}/initrd)")")"
-      [ -e "$dest/$kernel" ] || install -m 0644 ${toplevel}/kernel "$dest/$kernel"
-      [ -e "$dest/$initrd" ] || install -m 0644 ${toplevel}/initrd "$dest/$initrd"
-      cat > "$dest/entry.tmp" <<EOF
-      title ${label} (reboot-eac)
-      version ${eac.system.nixos.label}
-      sort-key zz-eac
-      linux /EFI/cachyos-eac/$kernel
-      initrd /EFI/cachyos-eac/$initrd
-      options init=${toplevel}/init $(cat ${toplevel}/kernel-params)
-      EOF
-      mv "$dest/entry.tmp" ${esp}/loader/entries/${entry}
-      find "$dest" -maxdepth 1 -type f ! -name systemd-bootx64.efi ! -name "$kernel" ! -name "$initrd" -delete
-      # the entry boots this system: it outlives the generation it came with
-      ln -sfn ${toplevel} /nix/var/nix/gcroots/eac-system
-    ''
-    + ''
-      # whole, not piped into grep -q: an early hang-up would fail the pipe
-      entries="$(efibootmgr)"
-      if ! grep -q "^Boot[0-9A-F]\{4\}\*\? ${label}\b" <<<"$entries"; then
-        # vfat: under an automount findmnt also lists the autofs entry
-        part="$(readlink -f "$(findmnt -no SOURCE -t vfat ${esp})")"
-        disk="/dev/$(lsblk -no PKNAME "$part")"
-        # -C: not in BootOrder until reboot-eac puts it there
-        efibootmgr -q -C -d "$disk" -p "$(cat "/sys/class/block/$(basename "$part")/partition")" \
-          -L "${label}" -l '\EFI\cachyos-eac\systemd-bootx64.efi'
-        echo "firmware entry \"${label}\" created"
-      fi
-      ${lib.getExe bootOrder}
-    '';
-  };
+  install = glue (
+    pkgs.writeShellApplication {
+      name = "eac-boot-install";
+      runtimeInputs = with pkgs; [
+        coreutils
+        efibootmgr
+        findutils
+        gnugrep
+        util-linux
+      ];
+      text = ''
+        dest=${esp}/EFI/cachyos-eac
+        mkdir -p "$dest" ${esp}/loader/entries
 
-  rebootEac = pkgs.writeShellApplication {
-    name = "boot-eac-next";
-    runtimeInputs = with pkgs; [
-      config.systemd.package
-      efibootmgr
-      gnused
-      coreutils
-    ];
-    text = ''
-      ${lib.getExe install}
-      [ -e ${esp}/loader/entries/${entry} ] || { echo "no EAC entry on the ESP" >&2; exit 1; }
-      # CachyOS's systemd-boot reads the same loader.conf: this picks its entry
-      bootctl set-oneshot ${entry}
-      ${lib.getExe bootOrder} first
-    '';
-  };
+        # never signed again here: CachyOS's signature is the point
+        cmp -s ${packages.systemd-boot-cachyos-signed}/systemd-bootx64.efi "$dest/systemd-bootx64.efi" \
+          || install -m 0644 ${packages.systemd-boot-cachyos-signed}/systemd-bootx64.efi "$dest/systemd-bootx64.efi"
+      ''
+      + lib.optionalString evaluates ''
+        kernel="$(basename "$(dirname "$(readlink -f ${toplevel}/kernel)")").efi"
+        initrd="$(basename "$(dirname "$(readlink -f ${toplevel}/initrd)")")"
+        [ -e "$dest/$kernel" ] || install -m 0644 ${toplevel}/kernel "$dest/$kernel"
+        [ -e "$dest/$initrd" ] || install -m 0644 ${toplevel}/initrd "$dest/$initrd"
+        cat > "$dest/entry.tmp" <<EOF
+        title ${label} (reboot-eac)
+        version ${eac.system.nixos.label}
+        sort-key zz-eac
+        linux /EFI/cachyos-eac/$kernel
+        initrd /EFI/cachyos-eac/$initrd
+        options init=${toplevel}/init $(cat ${toplevel}/kernel-params)
+        EOF
+        mv "$dest/entry.tmp" ${esp}/loader/entries/${entry}
+        find "$dest" -maxdepth 1 -type f ! -name systemd-bootx64.efi ! -name "$kernel" ! -name "$initrd" -delete
+        # the entry boots this system: it outlives the generation it came with
+        ln -sfn ${toplevel} /nix/var/nix/gcroots/eac-system
+      ''
+      + ''
+        # whole, not piped into grep -q: an early hang-up would fail the pipe
+        entries="$(efibootmgr)"
+        if ! grep -q "^Boot[0-9A-F]\{4\}\*\? ${label}\b" <<<"$entries"; then
+          # vfat: under an automount findmnt also lists the autofs entry
+          part="$(readlink -f "$(findmnt -no SOURCE -t vfat ${esp})")"
+          disk="/dev/$(lsblk -no PKNAME "$part")"
+          # -C: not in BootOrder until reboot-eac puts it there
+          efibootmgr -q -C -d "$disk" -p "$(cat "/sys/class/block/$(basename "$part")/partition")" \
+            -L "${label}" -l '\EFI\cachyos-eac\systemd-bootx64.efi'
+          echo "firmware entry \"${label}\" created"
+        fi
+        ${lib.getExe bootOrder}
+      '';
+    }
+  );
+
+  rebootEac = glue (
+    pkgs.writeShellApplication {
+      name = "boot-eac-next";
+      runtimeInputs = with pkgs; [
+        config.systemd.package
+        efibootmgr
+        gnused
+        coreutils
+      ];
+      text = ''
+        ${lib.getExe install}
+        [ -e ${esp}/loader/entries/${entry} ] || { echo "no EAC entry on the ESP" >&2; exit 1; }
+        # CachyOS's systemd-boot reads the same loader.conf: this picks its entry
+        bootctl set-oneshot ${entry}
+        ${lib.getExe bootOrder} first
+      '';
+    }
+  );
 in
 
 {

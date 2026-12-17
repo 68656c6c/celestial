@@ -20,6 +20,8 @@ let
       pkgs.findutils
       pkgs.gawk
       pkgs.gitMinimal
+      pkgs.gnused
+      pkgs.jq
       pkgs.diy.celestial-notify
       pkgs.util-linux
     ];
@@ -95,6 +97,7 @@ let
       done
       [ -n "$rev" ] || stop "$repo does not answer, nothing done"
       short="''${rev:0:7}"
+      flake="git+$repo?ref=main&rev=$rev#nixosConfigurations.$host.config.system.build.toplevel"
 
       main_rev="" main_out=""
       if [ -e "$state/main" ]; then
@@ -102,7 +105,7 @@ let
       fi
       if [ "$rev" != "$main_rev" ]; then
         echo "main is at $short, evaluating $host"
-        main_out="$(nix eval --raw "git+$repo?ref=main&rev=$rev#nixosConfigurations.$host.config.system.build.toplevel.outPath")"
+        main_out="$(nix eval --raw "$flake.outPath")"
         case "$main_out" in
           /nix/store/*-nixos-system-"$host"-*) ;;
           *) echo "not a system for $host: $main_out" >&2; exit 1 ;;
@@ -131,32 +134,53 @@ let
         exit 0
       fi
 
-      # A store path, not a derivation: this can only download. What CI has
-      # not built and pushed is not there, and nothing is compiled here. No
-      # negative cache: `upgrade` right after CI finished must see the result.
-      echo "downloading main ($short)"
+      # Only the glue is built here: every real build has to come from a
+      # cache. The dry run says what would be built; anything but glue means
+      # CI has not pushed it yet. No negative cache: `upgrade` right after CI
+      # finished must see the result. No fallback: a download that fails is
+      # not made up for by compiling.
+      opts=(--option narinfo-cache-negative-ttl 0 --option fallback false)
       SECONDS=0
-      if ! nix-store --realise --option narinfo-cache-negative-ttl 0 \
-        --add-root "$state/system" "$main_out" 2>&1 > /dev/null | progress; then
-        hash="''${main_out#/nix/store/}"
-        hash="''${hash%%-*}"
-        code="$(curl -sS -m 15 -o /dev/null -w '%{http_code}' "$cache/$hash.narinfo")" || code=000
-        case "$code" in
-          404)
-            # counted from the first miss, not from the newest commit: a red
-            # CI with a push every day must still be reported
-            [ -e "$state/unbuilt" ] || touch "$state/unbuilt"
-            if [ -n "$(find "$state/unbuilt" -mmin +1200)" ]; then
-              notify_once "main is not built" "The cache has had no system for $host since yesterday, main is at $short. Look at the build-hosts runs on GitHub."
-            fi
-            stop "main ($short) is not in the cache yet"
-            ;;
-          200) stop "main ($short) is in the cache but could not be downloaded" ;;
-          *) stop "the cache does not answer, is Pangolin connected? Nothing done" ;;
-        esac
+      if ! nix-store --check-validity "$main_out" 2> /dev/null; then
+        drv="$(nix path-info --derivation "$flake")"
+        if ! dry="$(nix-store --realise --dry-run "''${opts[@]}" "$drv" 2>&1)"; then
+          echo "$dry" >&2
+          exit 1
+        fi
+        mapfile -t missing < <(sed -n 's|^  \(/nix/store/.*\.drv\)$|\1|p' <<< "$dry")
+        real=()
+        if [ "''${#missing[@]}" -gt 0 ]; then
+          mapfile -t real < <(nix derivation show "''${missing[@]}" | jq -r -f ${../scripts/real-builds.jq})
+        fi
+        if [ "''${#real[@]}" -gt 0 ]; then
+          code="$(curl -sS -m 15 -o /dev/null -w '%{http_code}' "$cache/nix-cache-info")" || code=000
+          [ "$code" = 000 ] && stop "the cache does not answer, is Pangolin connected? Nothing done"
+          echo "''${#real[@]} packages no cache has, among them:"
+          printf '  %s\n' "''${real[@]:0:10}"
+          # counted from the first miss, not from the newest commit: a red
+          # CI with a push every day must still be reported
+          [ -e "$state/unbuilt" ] || touch "$state/unbuilt"
+          if [ -n "$(find "$state/unbuilt" -mmin +1200)" ]; then
+            notify_once "main is not built" "The cache has lacked packages for $host since yesterday, main is at $short. Look at the build-hosts runs on GitHub."
+          fi
+          stop "main ($short) is not in the cache yet"
+        fi
+        rm -f "$state/unbuilt"
+
+        echo "building main ($short): ''${#missing[@]} glue derivations here, the rest from the caches"
+        if ! nix-store --realise "''${opts[@]}" "$drv" 2>&1 > /dev/null | progress; then
+          # once may be the network; twice for the same commit is reported
+          if [ "$(cat "$state/failed" 2> /dev/null)" = "$rev" ]; then
+            notify_once "System update failed" "main ($short) could not be built here. journalctl -u celestial-upgrade"
+            exit 1
+          fi
+          printf '%s\n' "$rev" > "$state/failed"
+          stop "main ($short) could not be built, trying again next time"
+        fi
+        rm -f "$state/failed"
       fi
-      rm -f "$state/unbuilt"
-      echo "downloaded in $((SECONDS / 60))m $((SECONDS % 60))s"
+      nix-store --realise --add-root "$state/system" "$main_out" > /dev/null
+      echo "ready in $((SECONDS / 60))m $((SECONDS % 60))s"
 
       # without --no-reexec it first builds nixos-rebuild from a channel this
       # flake-only machine does not have
@@ -203,7 +227,7 @@ let
   };
 
   unit = mode: {
-    description = "Follow main: take the system CI built for this host";
+    description = "Follow main: build this host's system from the packages CI cached";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
     # a switch must not stop the upgrade that is running it
@@ -224,7 +248,7 @@ in
 
 {
   options.host.upgrade = {
-    enable = lib.mkEnableOption "following main: every hour, download the system CI built for this host from the newest commit on main and make it the boot default. Never compiles, never touches a generation made by hand";
+    enable = lib.mkEnableOption "following main: every hour, build this host's system for the newest commit on main and make it the boot default. Every package comes from a cache, only the glue that assembles the system is built here; a generation made by hand is left alone";
 
     operation = lib.mkOption {
       type = lib.types.enum [
@@ -244,7 +268,7 @@ in
     cache = lib.mkOption {
       type = lib.types.str;
       default = "${attic.server}/${attic.cache}";
-      description = "The cache CI pushes to. Asked when a download fails, to tell a system that is not built from a cache that is out of reach.";
+      description = "The cache CI pushes to. Asked when packages are missing, to tell packages CI has not built from a cache that is out of reach.";
     };
   };
 
