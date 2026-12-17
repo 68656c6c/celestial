@@ -39,11 +39,80 @@ let
     bar.default = {
       font_family = "Atkinson Hyperlegible Next";
       position = "bottom";
+      background_opacity = 0.77;
+      capsule = true;
+      contact_shadow = true;
+      margin_ends = 70;
+      padding = 16;
+      thickness = 40;
+      start = [
+        "launcher"
+        "bar_3"
+        "wallpaper"
+        "bar_2"
+        "bar"
+        "shaders-bar"
+        "status"
+        "widget"
+        "workspaces"
+      ];
+      end = [
+        "media"
+        "tray"
+        "notifications"
+        "clipboard"
+        "network"
+        "bluetooth"
+        "volume"
+        "brightness"
+        "battery"
+        "keybinds"
+        "control-center"
+        "session"
+      ];
     };
 
     calendar.enabled = true;
 
-    control_center.calendar.show_week_numbers = true;
+    control_center = {
+      calendar.show_week_numbers = true;
+      shortcuts = map (type: { inherit type; }) [
+        "wifi"
+        "bluetooth"
+        "nightlight"
+        "power_profile"
+        "clipboard"
+        "caffeine"
+      ];
+    };
+
+    plugins.enabled = [
+      "oldirtty/color_picker"
+      "noctalia/umbriel-companion"
+      "barrulus/umbriel-shaders"
+      "kenn/keybind-cheatsheet"
+      "prponkshe/umbriel-displays"
+      "pozzoo/hassio"
+      "icefish/phone-connect"
+      "noctalia/screen_recorder"
+      "yuuto/calculator"
+      "noctalia/world_clock"
+      "noctalia/kaomoji"
+    ];
+
+    # Plugin widgets placed on the bar above, by instance id
+    widget = {
+      bar.type = "noctalia/umbriel-companion:bar";
+      bar_2.type = "prponkshe/umbriel-displays:bar";
+      bar_3.type = "icefish/phone-connect:bar";
+      keybinds.type = "kenn/keybind-cheatsheet:keybinds";
+      shaders-bar.type = "barrulus/umbriel-shaders:shaders-bar";
+      status = {
+        type = "pozzoo/hassio:status";
+        anchor = true;
+      };
+      widget.type = "oldirtty/color_picker:widget";
+    };
 
     dock = {
       auto_hide = true;
@@ -65,6 +134,7 @@ let
     };
 
     theme = {
+      builtin = "Ayu";
       source = "wallpaper";
       wallpaper_scheme = "vibrant";
       templates = {
@@ -180,6 +250,8 @@ let
               show_keyboard_layout = true;
               show_login_button = true;
               show_media = true;
+              show_media_controls = true;
+              show_password_reveal = true;
               show_session_buttons = true;
               show_unlock_hint = true;
               show_weather = true;

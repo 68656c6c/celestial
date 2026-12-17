@@ -87,11 +87,11 @@ let
   };
 
   configText = pkgs.writeText "umbriel-config.toml" ''
-    # noctalia's umbriel template writes its colours next to this file. Its
-    # hook rewrites this table unless it reads exactly like this, and the
-    # file is read-only.
+    # noctalia's umbriel template writes its colours next to this file, and
+    # the umbriel-shaders plugin its shaders. The template's hook rewrites
+    # this table unless noctalia.toml comes last, and the file is read-only.
     [include.optional]
-    files = ["noctalia.toml"]
+    files = ["noctalia-shaders.toml", "noctalia.toml"]
 
     [general]
     autostart = ${builtins.toJSON (lib.optional noctalia "noctalia" ++ [ polkitAgent ])}
@@ -217,10 +217,6 @@ let
 
     "Mod+Space" = "spawn ${launcher}"
     "Mod+L" = "spawn ${lock}"
-    ${lib.optionalString noctalia ''
-      # niri.nix writes the list this searches
-      "Mod+Slash" = "spawn noctalia msg panel-toggle launcher /keys"
-    ''}
     "Print" = { action = "spawn umbriel-screenshot", repeat = false }
     "Mod+Shift+P" = { action = "spawn umbriel-screenshot", repeat = false }
     "Shift+Print" = { action = "spawn umbriel-screenshot annotate", repeat = false }
