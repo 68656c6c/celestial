@@ -1,7 +1,9 @@
 # host.upgrade against a local git repository standing in for main. The
 # systems it is offered are more nodes that are never started: built
 # beforehand and already in the machine's store, the way a cache would
-# deliver them.
+# deliver them. Systems that are not in it are derivations the repository
+# makes from them: one that is only glue is built there, one that is a real
+# build is refused.
 { module }:
 
 let
@@ -26,6 +28,8 @@ let
           "flakes"
         ];
         substituters = lib.mkForce [ ];
+        # the glue the repository makes reads a system that is no input of it
+        sandbox = false;
       };
 
       users.users.alice = {
@@ -78,7 +82,7 @@ in
       next = "${nodes.next.system.build.toplevel}"
       later = "${nodes.later.system.build.toplevel}"
       unbootable = "${nodes.unbootable.system.build.toplevel}"
-      missing = "/nix/store/" + "a" * 32 + "-nixos-system-machine-1"
+      system = "${nodes.machine.nixpkgs.hostPlatform.system}"
       state = "/var/lib/celestial-upgrade"
 
       def main_is(out):
@@ -86,6 +90,26 @@ in
               "printf '%s\\n' '{ outputs = _: { nixosConfigurations.machine.config.system.build.toplevel.outPath = \"" + out + "\"; }; }' > /srv/repo/flake.nix",
               "git -C /srv/repo add flake.nix",
               "git -C /srv/repo commit -qm main",
+          )
+
+      # A system that is not in the store, called `name`. Glue is Nix's own
+      # buildenv over what `next` holds, the way system-path is made; a real
+      # build runs a builder, and must never be started here.
+      def main_builds(name, glue):
+          if glue:
+              attrs = (
+                  'system = "builtin"; builder = "builtin:buildenv";\n'
+                  + "  preferLocalBuild = true; allowSubstitutes = false;\n"
+                  + f'  manifest = "{next}/nixos-version"; derivations = [ "true" "5" "1" "{next}" ];\n'
+              )
+          else:
+              attrs = f'system = "{system}"; builder = "/bin/sh"; args = [ "-c" "mkdir $out" ];\n'
+          machine.succeed(
+              "cat > /srv/repo/flake.nix << 'EOF'\n"
+              + "{ outputs = _: { nixosConfigurations.machine.config.system.build.toplevel = derivation {\n"
+              + f'  name = "nixos-system-machine-{name}"; {attrs}'
+              + "}; }; }\nEOF",
+              "git -C /srv/repo commit -qam main",
           )
 
       def profile():
@@ -134,13 +158,23 @@ in
           assert "now on main" in auto()
           assert profile() == later
 
+      with subtest("the glue is built here"):
+          main_builds("glued", glue=True)
+          out = auto()
+          assert "glue derivations here" in out and "now on main" in out, out
+          assert profile().endswith("-nixos-system-machine-glued")
+          main_is(later)
+          assert "now on main" in auto()
+          assert profile() == later
+
       with subtest("what the cache does not have is not taken, and nothing is built"):
-          main_is(missing)
+          main_builds("uncompiled", glue=False)
           assert "not in the cache yet" in auto()
           machine.succeed(f"test -e {state}/unbuilt")
           assert profile() == later
           machine.fail("systemctl start celestial-upgrade-now.service")
           assert profile() == later
+          machine.fail("ls -d /nix/store/*-nixos-system-machine-uncompiled")
 
       with subtest("a cache that is out of reach is not taken for a missing build"):
           machine.succeed(f"rm {state}/unbuilt", "systemctl stop cache")
