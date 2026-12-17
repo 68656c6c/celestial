@@ -8,11 +8,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-xv7Xy1TbL6Yx3aGMSfr7vAusgKrslzk9kJNX6YecA/k=",
+            "sha256": "sha256-vX+mZuSX7uYbqTTboRNdC2Jc1l62aNd8gXB82RDUHtg=",
             "type": "url",
-            "url": "https://downloads.claude.ai/claude-code-releases/2.1.348/linux-x64/claude.zst"
+            "url": "https://downloads.claude.ai/claude-code-releases/2.1.351/linux-x64/claude.zst"
         },
-        "version": "2.1.348"
+        "version": "2.1.351"
     },
     "claude-desktop": {
         "cargoLock": null,
@@ -38,11 +38,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-uojeRgLTjtApDHfcdUdwi1hTpXTvWwEoKw6IWfEJqmA=",
+            "sha256": "sha256-sKJ2BK8FEena4bUV+bBC0bgB6j8x0WIpoP0ti9uKmN0=",
             "type": "url",
-            "url": "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.136.1%2Bg832208c/Linux/EpicGamesLauncher-x86_64.AppImage"
+            "url": "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.137.0%2Bgee72a20/Linux/EpicGamesLauncher-x86_64.AppImage"
         },
-        "version": "0.136.1%2Bg832208c"
+        "version": "0.137.0%2Bgee72a20"
     },
     "helium": {
         "cargoLock": null,
@@ -53,11 +53,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-wnixBfFwhBQCVGAizUwTXXyxfsbfLhK9olcHcfwMsLY=",
+            "sha256": "sha256-2Xxfcx017x7F1S7w1cErx8FFkMgvWcKZdZG8EKZOt7Q=",
             "type": "url",
-            "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.1.1/helium-0.23.1.1-x86_64.AppImage"
+            "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.3.1/helium-0.23.3.1-x86_64.AppImage"
         },
-        "version": "0.23.1.1"
+        "version": "0.23.3.1"
     },
     "pangolin-cli": {
         "cargoLock": null,
