@@ -8,18 +8,18 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.351";
+    version = "2.1.352";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.351/linux-x64/claude.zst";
-      sha256 = "sha256-vX+mZuSX7uYbqTTboRNdC2Jc1l62aNd8gXB82RDUHtg=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.352/linux-x64/claude.zst";
+      sha256 = "sha256-MAuRPZNf+VgIhZCGsenFZJzBIY/2LsaSIIXwBXGetds=";
     };
   };
   claude-desktop = {
     pname = "claude-desktop";
-    version = "19.28495.1";
+    version = "19.39161.1";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.28495.1_amd64.deb";
-      sha256 = "sha256-7gNp7lCd9oaaYYHqPPJdCBWo+4AomatZUbJi5Gj1sBE=";
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.1_amd64.deb";
+      sha256 = "sha256-/ICku73BrZgpDxlpYZMhtU+vGdMJ29HsSZbxfVKPRkw=";
     };
   };
   epic-games-launcher = {
@@ -32,10 +32,10 @@
   };
   helium = {
     pname = "helium";
-    version = "0.23.3.1";
+    version = "0.23.4.1";
     src = fetchurl {
-      url = "https://github.com/imputnet/helium-linux/releases/download/0.23.3.1/helium-0.23.3.1-x86_64.AppImage";
-      sha256 = "sha256-2Xxfcx017x7F1S7w1cErx8FFkMgvWcKZdZG8EKZOt7Q=";
+      url = "https://github.com/imputnet/helium-linux/releases/download/0.23.4.1/helium-0.23.4.1-x86_64.AppImage";
+      sha256 = "sha256-6ZR36v3U5pecXNxpZRzKapBGi9h7g8PgeKO6KVoDaZs=";
     };
   };
   pangolin-cli = {
