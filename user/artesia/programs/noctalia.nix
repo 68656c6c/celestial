@@ -111,7 +111,7 @@ let
         panel_open_near_click = true;
         panel_placement = "attached";
       };
-      # ha_token is a secret and stays in the live file only
+      # ha_token comes from sops at activation, to keep it out of the store
       "pozzoo/hassio" = {
         entity_manager_open_near_click = true;
         entity_manager_placement = "attached";
@@ -285,6 +285,8 @@ let
   };
 
   declaredJson = pkgs.writeText "noctalia-declared.json" (builtins.toJSON settings);
+
+  hassioToken = osConfig.host.secrets.has "hassio_token";
 in
 {
   home.activation.noctaliaSettings = lib.mkIf osConfig.programs.noctalia.enable (
@@ -302,9 +304,10 @@ in
 
       ${pkgs.coreutils}/bin/printf '%s\n%s\n' "$live" "$(< ${declaredJson})" \
         | ${pkgs.jq}/bin/jq -s '. as [$live, $declared] | $live * $declared | del(.theme.palette_source) | .config_version = ([$live.config_version // 0, $declared.config_version] | max)' \
+        ${lib.optionalString hassioToken ''| ${pkgs.jq}/bin/jq --rawfile token ${osConfig.sops.secrets.hassio_token.path} '.plugin_settings."pozzoo/hassio".ha_token = ($token | rtrimstr("\n"))' ''}\
         | ${pkgs.yj}/bin/yj -jt > "$tmpFile"
 
-      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0644 "$tmpFile" "$stateFile"
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 "$tmpFile" "$stateFile"
       ${pkgs.coreutils}/bin/rm -f "$tmpFile"
     ''
   );
