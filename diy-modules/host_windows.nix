@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   ...
@@ -9,6 +10,8 @@
 # order now and then.
 
 let
+  cfg = config.host.windows;
+
   # the four-digit number of the firmware boot entry with this label
   entryScript = ''
     entry() {
@@ -114,47 +117,51 @@ let
 in
 
 {
-  systemd.services.linux-boot-first = {
-    description = "Put systemd-boot back first in the firmware boot order";
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = lib.getExe linuxFirst;
-    };
-  };
+  options.host.windows.enable = lib.mkEnableOption "Windows on its own disk next to NixOS: systemd-boot kept first in the firmware boot order, `reboot-windows` for one boot into Windows, and Bluetooth pairing keys taken from Windows";
 
-  # the firmware's BootNext: Windows once, Linux again after it
-  systemd.services.reboot-windows = {
-    description = "Reboot into Windows, once";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = lib.getExe windowsNext;
-      ExecStartPost = "${lib.getExe' pkgs.systemd "systemctl"} reboot --no-block";
+  config = lib.mkIf cfg.enable {
+    systemd.services.linux-boot-first = {
+      description = "Put systemd-boot back first in the firmware boot order";
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = lib.getExe linuxFirst;
+      };
     };
-  };
-  environment.systemPackages = [
-    (pkgs.writeShellScriptBin "reboot-windows" ''
-      exec systemctl start reboot-windows.service
-    '')
-  ];
-  security.polkit.extraConfig = ''
-    polkit.addRule(function (action, subject) {
-      if (action.id == "org.freedesktop.systemd1.manage-units"
-          && action.lookup("unit") == "reboot-windows.service"
-          && action.lookup("verb") == "start"
-          && subject.isInGroup("wheel")) {
-        return polkit.Result.YES;
-      }
-    });
-  '';
 
-  systemd.services.bluetooth-keys-from-windows = {
-    description = "Take Windows' Bluetooth pairing keys";
-    wantedBy = [ "bluetooth.service" ];
-    before = [ "bluetooth.service" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = lib.getExe keysFromWindows;
+    # the firmware's BootNext: Windows once, Linux again after it
+    systemd.services.reboot-windows = {
+      description = "Reboot into Windows, once";
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = lib.getExe windowsNext;
+        ExecStartPost = "${lib.getExe' pkgs.systemd "systemctl"} reboot --no-block";
+      };
+    };
+    environment.systemPackages = [
+      (pkgs.writeShellScriptBin "reboot-windows" ''
+        exec systemctl start reboot-windows.service
+      '')
+    ];
+    security.polkit.extraConfig = ''
+      polkit.addRule(function (action, subject) {
+        if (action.id == "org.freedesktop.systemd1.manage-units"
+            && action.lookup("unit") == "reboot-windows.service"
+            && action.lookup("verb") == "start"
+            && subject.isInGroup("wheel")) {
+          return polkit.Result.YES;
+        }
+      });
+    '';
+
+    systemd.services.bluetooth-keys-from-windows = {
+      description = "Take Windows' Bluetooth pairing keys";
+      wantedBy = [ "bluetooth.service" ];
+      before = [ "bluetooth.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = lib.getExe keysFromWindows;
+      };
     };
   };
 }

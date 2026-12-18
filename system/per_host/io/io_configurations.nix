@@ -21,6 +21,8 @@ in
   host.secureboot.enable = true;
   # its own boot entry for games behind Easy Anti-Cheat: reboot-eac
   host.eac.enable = true;
+  host.windows.enable = true;
+  host.nas.enable = true;
 
   # CachyOS LTS kernel (BORE, sched_ext), prebuilt by Chaotic Nyx. The nvidia
   # 580 modules are built against it locally, the cache only has the current
