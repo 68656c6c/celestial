@@ -54,6 +54,7 @@ let
         "shaders-bar"
         "status"
         "widget"
+        "recorder"
         "workspaces"
       ];
       end = [
@@ -100,12 +101,31 @@ let
       "noctalia/kaomoji"
     ];
 
+    plugin_settings = {
+      "barrulus/umbriel-shaders" = {
+        shaders_open_near_click = true;
+        shaders_placement = "attached";
+      };
+      "noctalia/screen_recorder".directory = "${config.xdg.userDirs.videos}/recordings";
+      "oldirtty/color_picker" = {
+        panel_open_near_click = true;
+        panel_placement = "attached";
+      };
+      # ha_token is a secret and stays in the live file only
+      "pozzoo/hassio" = {
+        entity_manager_open_near_click = true;
+        entity_manager_placement = "attached";
+        ha_url = "https://ha.cl2.artesia.cloud";
+      };
+    };
+
     # Plugin widgets placed on the bar above, by instance id
     widget = {
       bar.type = "noctalia/umbriel-companion:bar";
       bar_2.type = "prponkshe/umbriel-displays:bar";
       bar_3.type = "icefish/phone-connect:bar";
       keybinds.type = "kenn/keybind-cheatsheet:keybinds";
+      recorder.type = "noctalia/screen_recorder:recorder";
       shaders-bar.type = "barrulus/umbriel-shaders:shaders-bar";
       status = {
         type = "pozzoo/hassio:status";
@@ -127,6 +147,8 @@ let
     shell = {
       avatar_path = "${config.xdg.userDirs.pictures}/20260415_193158.jpg";
       font_family = "Atkinson Hyperlegible Next";
+      screen_time_colorize_icons = true;
+      screen_time_enabled = true;
       panel = {
         clipboard_placement = "attached";
         launcher_placement = "attached";
