@@ -45,6 +45,11 @@ in
           "nvidia_drm"
         ];
 
+      # nvidia's softdep on nvidia-uvm only fires when modprobe loads nvidia,
+      # which the initrd does without uvm. Without it cuInit fails, so no
+      # CUDA or NVENC (gpu-screen-recorder).
+      kernelModules = lib.optional (config.host.gpu == "nvidia") "nvidia_uvm";
+
       # Keep the text off the animation. It is all still there behind Esc.
       consoleLogLevel = 3;
       kernelParams = [
