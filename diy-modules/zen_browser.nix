@@ -1,4 +1,8 @@
+{ pkgs, ... }:
+
 {
+  environment.systemPackages = [ pkgs.diy.zen-browser ];
+
   # Zen takes system policies from /etc/<app name>/policies, and a file there
   # replaces the AppImage's own distribution/policies.json, so its update
   # switches are repeated here.
