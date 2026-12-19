@@ -8,26 +8,26 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.352";
+    version = "2.1.353";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.352/linux-x64/claude.zst";
-      sha256 = "sha256-MAuRPZNf+VgIhZCGsenFZJzBIY/2LsaSIIXwBXGetds=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.353/linux-x64/claude.zst";
+      sha256 = "sha256-lcOsrMs2KHUhjDaiu5+PMBmnuSKY+b7bvPwbxPpWG7I=";
     };
   };
   claude-desktop = {
     pname = "claude-desktop";
-    version = "19.39161.1";
+    version = "19.39161.4";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.1_amd64.deb";
-      sha256 = "sha256-/ICku73BrZgpDxlpYZMhtU+vGdMJ29HsSZbxfVKPRkw=";
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.4_amd64.deb";
+      sha256 = "sha256-3dYcEzza+8ewJabvAw7+ccL8mft4urOU80bbqKSmhqU=";
     };
   };
   epic-games-launcher = {
     pname = "epic-games-launcher";
-    version = "0.137.0%2Bgee72a20";
+    version = "0.139.0%2Bg4a988bb";
     src = fetchurl {
-      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.137.0%2Bgee72a20/Linux/EpicGamesLauncher-x86_64.AppImage";
-      sha256 = "sha256-sKJ2BK8FEena4bUV+bBC0bgB6j8x0WIpoP0ti9uKmN0=";
+      url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/0.139.0%2Bg4a988bb/Linux/EpicGamesLauncher-x86_64.AppImage";
+      sha256 = "sha256-eHcryG8aTHtQbHEnKHfMn03povXDGllctU33U+fRe1M=";
     };
   };
   helium = {
@@ -59,10 +59,10 @@
   };
   zen-browser = {
     pname = "zen-browser";
-    version = "1.26b";
+    version = "1.27b";
     src = fetchurl {
-      url = "https://github.com/zen-browser/desktop/releases/download/1.26b/zen-x86_64.AppImage";
-      sha256 = "sha256-tniCEXAaTZNDDgwWVK1EEAJYvrZxNrGAR8UOSk8j70Y=";
+      url = "https://github.com/zen-browser/desktop/releases/download/1.27b/zen-x86_64.AppImage";
+      sha256 = "sha256-mSNEJhMLUzCpTDixOWoXc3RG/0rq/yAyMANd7byd4bg=";
     };
   };
 }
