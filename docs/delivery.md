@@ -1,0 +1,105 @@
+# Delivery
+
+How a change gets from a commit to every machine.
+
+```mermaid
+flowchart LR
+    subgraph repo["Repo"]
+        sopscfg[".sops.yaml<br/>one key per machine + backup key"]
+        secrets["secrets/secrets.yaml<br/>readable by every machine"]
+        sopscfg --> secrets
+    end
+
+    setup["installer stick<br/>runs scripts/setup-host.sh"] -->|"hardware file, age key,<br/>per-host folder, key entries"| repo
+
+    deploy["scripts/deploy.nu<br/>nix fmt, lint,<br/>switch, commit, push"] --> main[("main branch on GitHub")]
+    deploy -->|"apply config"| local["current machine"]
+
+    main -->|"on push"| ci["GitHub Actions: build-hosts.yml<br/>lint next to one job per machine"]
+    ci -->|"push token"| pangolin["tailnet<br/>attic.cl2.artesia.cloud"]
+    pangolin --> attic[("attic binary cache")]
+    upd["GitHub Actions: update-flake.yml<br/>daily"] -->|"lock and app pins,<br/>then build-hosts.yml"| ci
+    upd -->|"pull request with the new lock,<br/>merged once built"| main
+
+    attic -->|"host.upgrade: download the packages,<br/>build the glue locally<br/>(lab network or Pangolin client)"| hostsbox["io / ganymedes / nymphe / aphrodite"]
+    ci --> cachix[("cachix<br/>slow builds only")] --> hostsbox
+    secrets -->|"decrypted when the config is applied<br/>with /var/lib/sops-nix/key"| hostsbox
+```
+
+Two words used below:
+
+- **attic** is the self-hosted binary cache. **cachix** is a small public one (5 GB) for the few packages that take long to build.
+- **Glue** is what assembles a system out of packages: units, `/etc`, system-path, home-manager's files. These are the derivations marked `preferLocalBuild` or `allowSubstitutes = false` (`scripts/real-builds.jq` picks them out). Glue builds in seconds, so CI skips it and each host builds its own.
+
+## Deploy
+
+`deploy "message"` in nushell (`scripts/deploy.nu`):
+
+1. Pulls and rebases onto origin.
+2. Formats and builds the lint check (`checks.x86_64-linux.lint`). It does not evaluate the hosts; CI does.
+3. Switches the current machine.
+4. Commits with that message and pushes.
+
+## CI builds
+
+`.github/workflows/build-hosts.yml` runs on every push to `main` and on pull requests. A push that only touches documentation builds nothing.
+
+- It runs `nix flake check` next to one build job per host.
+- Each job builds the packages no cache has, not the glue, and pushes them to attic.
+- The slow packages (`CACHIX_PACKAGES` in `scripts/build-hosts.sh`) also go to cachix.
+- Pull requests from this repository push too, so the merge has nothing left to build. Forks and Dependabot build without pushing.
+- With attic out of reach the packages are still built, the slow ones go to cachix, and the run ends red.
+- A manual run can also assemble every host's whole system, glue included.
+
+## Hosts follow main
+
+`host.upgrade` (`diy-modules/host_upgrade.nix`) runs every hour on every machine:
+
+1. It looks at main. Nothing new: one git request, no notification.
+2. It evaluates its own system for the newest commit and dry-runs it.
+3. If anything but glue would be built, CI has not pushed it yet. The run waits for the next hour and compiles nothing.
+4. Otherwise it downloads the packages, builds the glue and makes the result the boot default.
+
+Also:
+
+- `upgrade` does it now.
+- A machine on a generation made by hand is left alone until `upgrade` is run there.
+- The checkout in `~/.dotfiles` does not follow. `git pull` before any switch by hand; `nos` refuses a checkout that is behind.
+- Every notification also lands in `journalctl -u celestial-upgrade` as `notifying: …`.
+- `tests/upgrade.nix` runs the unit in a VM as part of `nix flake check`.
+
+So a host runs the system it assembled itself, not a store path CI built. CI proves every package builds; `nix flake check` and the host evaluations prove the system evaluates.
+
+## Scheduled updates
+
+`.github/workflows/update-flake.yml` bumps `flake.lock` weekly and the pinned apps daily. What it bumps on which day is in the comment at its top. GitHub tends to start it hours after the scheduled time.
+
+1. It builds what every host needs. The weekly lock bump also assembles every host's whole system, as proof the glue still comes together.
+2. Only if that passes it opens a pull request, one per kind, and merges it itself.
+3. It starts `build-hosts.yml` on main, and `installer.yml` for a lock bump. It has to: a merge made with the workflow token starts no push workflow.
+
+No pull request means the build failed. One left open did not merge cleanly and needs a hand.
+
+The pinned apps go through `scripts/update-sources.sh`: nvfetcher reads `diy-packages/nvfetcher.toml` and writes `diy-packages/_sources/` (generated, never edited by hand). pangolin-cli only takes a new version in `pangolin-cli.json` once its Go dependency hash is known.
+
+Dependabot keeps the action pins current.
+
+## Caches
+
+URLs and keys live in `caches.json`, read by the hosts, the installer, the workflows and `scripts/build-hosts.sh`.
+
+| Who | How it reaches attic |
+|---|---|
+| Hosts | No token: the cache is public to read. `attic.cl2.artesia.cloud` answers on the lab network directly and through the Pangolin client from outside; without either it does not answer |
+| CI | Joins the tailnet as a short-lived `tag:github-ci` device and pushes with `ATTIC_TOKEN` |
+| Installer image | It has neither tailnet nor Pangolin: it gets the slow builds from cachix and builds the rest |
+
+## Repository settings
+
+| Setting | What it is |
+|---|---|
+| secret `ATTIC_TOKEN` | attic token with push rights |
+| secrets `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, optional | a Tailscale OAuth client that owns `tag:github-ci`. The ACL lets that tag reach attic on 443 only. Without it attic has to be reachable from the internet |
+| secret `CACHIX_AUTH_TOKEN` | push token for the public `celestial` cachix cache. The run warns when it is missing or a push fails |
+| variable `ATTIC_PUBLIC_URL`, optional | where CI reaches attic. Default: `attic.server` in `caches.json` |
+| "Allow GitHub Actions to create and approve pull requests" | Settings, Actions, General. `update-flake.yml` opens and merges its pull requests with the workflow token |
