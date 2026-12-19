@@ -88,6 +88,7 @@ in
     wdisplays
     pangolin-cli
     parsec-bin
+    rustdesk-flutter
     whatsapp-electron
     pantheon.pantheon-agent-polkit
     diy.helium
