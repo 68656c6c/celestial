@@ -58,13 +58,27 @@ in
 
       # The system follows main by itself, the checkout does not: a switch
       # from a checkout that is behind would put the machine back on an old main.
+      # Only a fast-forward is taken; anything else is left to sort out by hand.
       def --wrapped nos [...args] {
         let repo = $"($env.HOME)/.dotfiles"
         let fetched = (git -C $repo fetch --quiet origin main | complete)
         if $fetched.exit_code == 0 {
           let behind = (git -C $repo rev-list --count HEAD..origin/main | into int)
           if $behind > 0 {
-            error make --unspanned { msg: $"($repo) is ($behind) commits behind origin/main: git pull first" }
+            let branch = (git -C $repo branch --show-current)
+            if $branch != "main" {
+              error make --unspanned { msg: $"($repo) is on '($branch)', ($behind) commits behind origin/main: rebase it or switch to main" }
+            }
+            let ahead = (git -C $repo rev-list --count origin/main..HEAD | into int)
+            if $ahead > 0 {
+              error make --unspanned { msg: $"($repo) has diverged from origin/main \(($ahead) local, ($behind) remote commits\): rebase or merge by hand" }
+            }
+            # git refuses by itself when an uncommitted change would be overwritten
+            let merged = (git -C $repo merge --ff-only --quiet origin/main | complete)
+            if $merged.exit_code != 0 {
+              error make --unspanned { msg: $"could not fast-forward ($repo) to origin/main:\n($merged.stderr | str trim)" }
+            }
+            print $"pulled ($behind) commits from origin/main"
           }
         }
         nh os switch ...$args
