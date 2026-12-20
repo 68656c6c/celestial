@@ -70,7 +70,6 @@ let
         "volume"
         "brightness"
         "battery"
-        "keybinds"
         "control-center"
         "session"
       ];
@@ -112,12 +111,10 @@ let
       "oldirtty/color_picker"
       "noctalia/umbriel-companion"
       "barrulus/umbriel-shaders"
-      "kenn/keybind-cheatsheet"
       "prponkshe/umbriel-displays"
       "pozzoo/hassio"
       "icefish/phone-connect"
       "noctalia/screen_recorder"
-      "yuuto/calculator"
       "noctalia/world_clock"
       "noctalia/kaomoji"
     ];
@@ -152,7 +149,6 @@ let
       bar.type = "noctalia/umbriel-companion:bar";
       bar_2.type = "prponkshe/umbriel-displays:bar";
       bar_3.type = "icefish/phone-connect:bar";
-      keybinds.type = "kenn/keybind-cheatsheet:keybinds";
       recorder.type = "noctalia/screen_recorder:recorder";
       shaders-bar.type = "barrulus/umbriel-shaders:shaders-bar";
       status = {
