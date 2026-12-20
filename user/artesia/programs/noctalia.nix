@@ -179,6 +179,7 @@ let
 
     shell = {
       avatar_path = "${config.xdg.userDirs.pictures}/20260415_193158.jpg";
+      date_format = "%A, %Y-%m-%d";
       font_family = "Atkinson Hyperlegible Next";
       screen_time_colorize_icons = true;
       screen_time_enabled = true;
