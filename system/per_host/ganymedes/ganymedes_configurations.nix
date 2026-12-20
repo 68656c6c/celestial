@@ -46,9 +46,10 @@
   # ALC255 pin re-task. The headphone jack (0x21) reports "plugged" with
   # nothing in it, so PipeWire marks the speakers unavailable. Turn off jack
   # detection on 0x21: both ports become selectable, no auto switch.
-  # The BIOS only wires the left pair (0x14). 0x1b drives the right pair and
-  # 0x17 (mono amp) the subwoofers; make them front / back / LFE of one group,
-  # the hdajackretask map every G9-79x owner ended up with.
+  # The BIOS only wires 0x14, which turns out to be the subwoofer. 0x1b drives
+  # the left and right speakers, 0x17 is a mono amp fed from 0x1b's DAC; make
+  # them one group. The generic driver finds no DAC path of its own for 0x17
+  # and leaves it off and muted, so the [verb] lines switch it on and unmute it.
   # patch= is one entry per controller and the NVIDIA HDMI one probes first,
   # so list it twice; the [codec] line keeps it to the Realtek.
   boot.extraModprobeConfig = "options snd-hda-intel patch=hda-jack-retask.fw,hda-jack-retask.fw";
@@ -61,6 +62,9 @@
       0x14 0x90170150
       0x17 0x90170151
       0x1b 0x90170152
+      [verb]
+      0x17 0x707 0x40
+      0x17 0x300 0xb000
     '')
   ];
 
