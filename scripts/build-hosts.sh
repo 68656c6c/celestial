@@ -67,8 +67,13 @@ has_narinfo() {
 # particular order: pushed in one go, a push that dies halfway can leave a
 # package there without its references, and a host would take it.
 push_attic() {
-  nix-store -qR "$@" | grep -vxF -f <(printf '%s\n' "$@") | attic push --stdin --no-closure "$CACHE_NAME" \
-    && attic push --no-closure "$CACHE_NAME" "$@"
+  local closure deps
+  closure="$(nix-store -qR "$@")" || return 1
+  deps="$(grep -vxF -f <(printf '%s\n' "$@") <<<"$closure")" || [ $? = 1 ] || return 1
+  if [ -n "$deps" ]; then
+    attic push --stdin --no-closure "$CACHE_NAME" <<<"$deps" || return 1
+  fi
+  attic push --no-closure "$CACHE_NAME" "$@"
 }
 
 # The named packages among the built paths' closure that cachix lacks.
