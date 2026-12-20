@@ -142,7 +142,11 @@ let
     };
 
     control_center = {
-      calendar.show_week_numbers = true;
+      width = 600;
+      calendar = {
+        show_week_numbers = true;
+        hide_past_events = true;
+      };
       shortcuts = map (type: { inherit type; }) [
         "wifi"
         "bluetooth"
