@@ -115,8 +115,27 @@ let
       ];
     };
 
+    # The whole list, as noctalia writes it: the built-in sources and huepick's.
+    plugins.source = [
+      {
+        name = "official";
+        kind = "git";
+        location = "https://github.com/noctalia-dev/official-plugins";
+      }
+      {
+        name = "community";
+        kind = "git";
+        location = "https://github.com/noctalia-dev/community-plugins";
+      }
+      {
+        name = "huepick";
+        kind = "path";
+        location = "${pkgs.huepick}/share/noctalia-plugins";
+      }
+    ];
+
     plugins.enabled = [
-      "oldirtty/color_picker"
+      "68656c6c/huepick"
       "noctalia/umbriel-companion"
       "barrulus/umbriel-shaders"
       "prponkshe/umbriel-displays"
@@ -134,7 +153,7 @@ let
         shaders_placement = "attached";
       };
       "noctalia/screen_recorder".directory = "${config.xdg.userDirs.videos}/recordings";
-      "oldirtty/color_picker" = {
+      "68656c6c/huepick" = {
         panel_open_near_click = true;
         panel_placement = "attached";
       };
@@ -164,7 +183,7 @@ let
         type = "pozzoo/hassio:status";
         anchor = true;
       };
-      widget.type = "oldirtty/color_picker:widget";
+      widget.type = "68656c6c/huepick:widget";
       media = {
         hide_when_no_media = true;
         show_progress = true;
@@ -223,6 +242,10 @@ let
           "qt"
         ]
         ++ lib.optional osConfig.programs.umbriel.enable "umbriel";
+        user.huepick = {
+          input_path = "${pkgs.huepick}/share/huepick/theme.conf.template";
+          output_path = "${config.xdg.configHome}/huepick/theme.conf";
+        };
         community_ids = [
           "claude-code"
           "pywalfox-beta4"
