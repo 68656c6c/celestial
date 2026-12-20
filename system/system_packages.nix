@@ -59,6 +59,7 @@ in
     rewaita
     morewaita-icon-theme
     hyprpicker
+    huepick
     glib
     networkmanagerapplet
     gpu-screen-recorder-gtk
