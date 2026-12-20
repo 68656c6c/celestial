@@ -39,7 +39,16 @@ in
   carapace = unstable.carapace;
   atuin = unstable.atuin;
   flameshot = unstable.flameshot;
-  noctalia = unstable.noctalia;
+  # Plugins overran their CPU budget on Skylake, where the clock read per interrupt is slow
+  # Drop when noctalia-dev/noctalia#5618 is released
+  noctalia = unstable.noctalia.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [
+      (final.fetchpatch {
+        url = "https://github.com/noctalia-dev/noctalia/compare/08c4d509483e66b83da15a3db511307bb5b8ffad...78472416837310cd49d1fa522d4e3ccda22351c6.patch";
+        hash = "sha256-ik76cMKI1UYy5BDV6Z/qKw+Ya8UkGSxRfc7r9PUULco=";
+      })
+    ];
+  });
   bitwarden-desktop = unstable.bitwarden-desktop;
   opencode = unstable.opencode;
   # The release nvfetcher found; unstable's own once it has caught up
