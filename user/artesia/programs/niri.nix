@@ -133,6 +133,11 @@ let
           action = ''spawn "type-clipboard"'';
         }
         {
+          key = "Mod+Shift+C";
+          title = "Colour companion: name the colour under the pointer, on or off";
+          action = ''spawn "huepick" "companion"'';
+        }
+        {
           key = "Mod+P";
           title = "Picture-in-picture: pin window to the corner, or put it back";
           action = ''spawn "niri-pip"'';

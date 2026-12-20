@@ -174,11 +174,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797779291,
-        "narHash": "sha256-ccNaYgTyTNDKbto1vfX0uBIkADQMtDSv4yLZoJ952RY=",
+        "lastModified": 1797783516,
+        "narHash": "sha256-bfZHkBchggKKZml5xwLRKDnrlo6eKnYVq43COrNh2qo=",
         "owner": "68656c6c",
         "repo": "huepick",
-        "rev": "1732df80fa817b3ee8d1ebfe6cfd7650640ea58e",
+        "rev": "b9ccd4f02bdd035c8bd889319ac7168a32afa0ac",
         "type": "github"
       },
       "original": {
