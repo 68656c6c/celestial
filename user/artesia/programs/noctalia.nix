@@ -287,8 +287,37 @@ let
   declaredJson = pkgs.writeText "noctalia-declared.json" (builtins.toJSON settings);
 
   hassioToken = osConfig.host.secrets.has "hassio_token";
+
+  # umbriel-shaders decodes its fetched catalogue inside noctalia's 25 ms callback budget, which
+  # slower CPUs exceed, leaving the panel on "Loading catalogue" for good. Its cache is decoded at
+  # load under the 100 ms budget instead, and while it is under a day old the plugin never fetches.
+  # Drop once the plugin decodes the catalogue within budget.
+  shadersCatalogue = pkgs.writeShellScript "umbriel-shaders-catalogue" ''
+    dir="${stateDir}/plugins/data/barrulus/umbriel-shaders"
+    ${pkgs.coreutils}/bin/mkdir -p "$dir"
+    ${pkgs.curl}/bin/curl -fsSL --retry 3 -o "$dir/catalogue.json.tmp" \
+      https://raw.githubusercontent.com/noctalia-dev/community-umbriel-shaders/catalogue/catalogue.json
+    ${pkgs.coreutils}/bin/mv "$dir/catalogue.json.tmp" "$dir/catalogue.json"
+  '';
 in
 {
+  systemd.user.services.umbriel-shaders-catalogue = lib.mkIf osConfig.programs.noctalia.enable {
+    Unit.Description = "Fetch the umbriel-shaders catalogue into the plugin's cache";
+    Service = {
+      Type = "oneshot";
+      ExecStart = shadersCatalogue;
+    };
+  };
+
+  systemd.user.timers.umbriel-shaders-catalogue = lib.mkIf osConfig.programs.noctalia.enable {
+    Unit.Description = "Keep the umbriel-shaders catalogue cache under a day old";
+    Timer = {
+      OnStartupSec = "1min";
+      OnUnitActiveSec = "12h";
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
+
   home.activation.noctaliaSettings = lib.mkIf osConfig.programs.noctalia.enable (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       stateFile="${stateDir}/settings.toml"
