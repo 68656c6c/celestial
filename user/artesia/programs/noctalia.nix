@@ -92,7 +92,6 @@ let
     };
 
     control_center = {
-      width = 600;
       calendar = {
         show_week_numbers = true;
         hide_past_events = true;
