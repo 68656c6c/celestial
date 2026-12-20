@@ -82,6 +82,8 @@ let
     '';
   };
 
+  hasCaldav = osConfig.host.secrets.has "caldav_password";
+
   settings = {
     config_version = 20;
 
@@ -123,7 +125,21 @@ let
       ];
     };
 
-    calendar.enabled = true;
+    calendar = {
+      enabled = true;
+    }
+    // lib.optionalAttrs hasCaldav {
+      account.personal = {
+        type = "caldav";
+        name = "Personal";
+        provider = "custom";
+        server_url = "https://dav.artesia.cloud/";
+        username = "artesia";
+        calendars = [ "personal" ];
+        credential_source = "file";
+        password_file = osConfig.sops.secrets.caldav_password.path;
+      };
+    };
 
     control_center = {
       calendar.show_week_numbers = true;
