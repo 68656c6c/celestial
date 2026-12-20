@@ -160,6 +160,16 @@ let
         anchor = true;
       };
       widget.type = "oldirtty/color_picker:widget";
+      tray = {
+        drawer = true;
+        glyph_position = "after";
+        hidden = [
+          "nm-applet"
+          "blueman"
+        ];
+        hide_passive = false;
+        pinned = [ "pangolin-client" ];
+      };
     };
 
     dock = {
