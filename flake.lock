@@ -167,6 +167,26 @@
         "type": "github"
       }
     },
+    "huepick": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797779291,
+        "narHash": "sha256-ccNaYgTyTNDKbto1vfX0uBIkADQMtDSv4yLZoJ952RY=",
+        "owner": "68656c6c",
+        "repo": "huepick",
+        "rev": "1732df80fa817b3ee8d1ebfe6cfd7650640ea58e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "68656c6c",
+        "repo": "huepick",
+        "type": "github"
+      }
+    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane",
@@ -357,6 +377,7 @@
         "chaotic": "chaotic",
         "disko": "disko",
         "home-manager": "home-manager",
+        "huepick": "huepick",
         "lanzaboote": "lanzaboote",
         "luciole": "luciole",
         "millennium": "millennium",

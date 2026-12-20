@@ -57,6 +57,12 @@
       url = "github:noctalia-dev/luciole/v1.1.0";
       inputs.nixpkgs.follows = "unstable";
     };
+    # Colour picker that names colours and shows them as colour-blind eyes see
+    # them, with its noctalia plugin (pkgs.huepick)
+    huepick = {
+      url = "github:68656c6c/huepick";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Every extension on the VS Code Marketplace, as pkgs.nix-vscode-extensions
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
@@ -90,6 +96,7 @@
         (import ./overlays {
           unstable = unstablePkgs;
           niri-float-sticky = inputs.niri-float-sticky.packages.${system}.default;
+          huepick = inputs.huepick.packages.${system}.default;
         })
         inputs.millennium.overlays.default
         inputs.nix-vscode-extensions.overlays.default

@@ -1,4 +1,8 @@
-{ unstable, niri-float-sticky }:
+{
+  unstable,
+  niri-float-sticky,
+  huepick,
+}:
 final: prev:
 let
   # Upstream releases from diy-packages/nvfetcher.toml, see scripts/update-sources.sh
@@ -10,7 +14,7 @@ in
     pkgs = final;
     inherit sources;
   };
-  inherit niri-float-sticky;
+  inherit niri-float-sticky huepick;
 
   # nixpkgs electron cannot find libva, so calls and streams are decoded on the
   # CPU. Drop when NixOS/nixpkgs#569737 reaches the stable channel.
