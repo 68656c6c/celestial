@@ -26,10 +26,31 @@ let
       ydotool type --key-delay 20 -- "$text"
     '';
   };
+
+  # The nearest CSS colour name for a hex, by default the one the colour
+  # picker last copied.
+  colourName = pkgs.writeShellApplication {
+    name = "colour-name";
+    runtimeInputs = [
+      pkgs.libnotify
+      pkgs.pastel
+      pkgs.wl-clipboard
+    ];
+    text = ''
+      colour="''${1:-$(wl-paste -n)}"
+      if ! name="$(pastel format name "$colour" 2>/dev/null)"; then
+        notify-send -a "Colour name" "Not a colour" "$colour"
+        exit 1
+      fi
+      notify-send -a "Colour name" "$name" "$colour is nearest to $name ($(pastel format hex "$name"))"
+      echo "$name"
+    '';
+  };
 in
 {
   environment.systemPackages = with pkgs; [
     typeClipboard
+    colourName
     wl-clipboard
     exfatprogs
     dosfstools

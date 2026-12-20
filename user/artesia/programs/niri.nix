@@ -133,6 +133,11 @@ let
           action = ''spawn "type-clipboard"'';
         }
         {
+          key = "Mod+Shift+C";
+          title = "Name the colour on the clipboard, as the colour picker copies it";
+          action = ''spawn "colour-name"'';
+        }
+        {
           key = "Mod+P";
           title = "Picture-in-picture: pin window to the corner, or put it back";
           action = ''spawn "niri-pip"'';

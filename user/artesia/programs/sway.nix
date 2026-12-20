@@ -190,6 +190,7 @@ lib.mkIf osConfig.programs.sway.enable {
         "${mod}+e" = "exec dolphin";
         "${mod}+v" = "floating toggle";
         "${mod}+Shift+v" = "exec type-clipboard";
+        "${mod}+Shift+c" = "exec colour-name";
         "${mod}+j" = "split toggle";
         "${mod}+f" = "fullscreen toggle";
         "${mod}+space" = "exec fuzzel";
