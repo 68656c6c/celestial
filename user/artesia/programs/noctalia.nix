@@ -98,7 +98,9 @@ let
       };
     };
 
+    # Stated rather than left to the default: the merge into the live file never removes the old 600
     control_center = {
+      width = 700;
       calendar = {
         show_week_numbers = true;
         hide_past_events = true;
