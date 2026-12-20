@@ -35,6 +35,8 @@ let
 
   hasCaldav = osConfig.host.secrets.has "caldav_password";
 
+  laptop = osConfig.host.laptop.enable;
+
   settings = {
     config_version = 20;
 
@@ -51,6 +53,9 @@ let
         "launcher"
         "bar_3"
         "wallpaper"
+      ]
+      ++ lib.optional laptop "lid_guard_2"
+      ++ [
         "bar_2"
         "bar"
         "shaders-bar"
@@ -68,7 +73,9 @@ let
         "network"
         "bluetooth"
         "volume"
-        "brightness"
+      ]
+      ++ lib.optional laptop "brightness"
+      ++ [
         "battery"
         "control-center"
         "session"
@@ -116,7 +123,8 @@ let
       "noctalia/screen_recorder"
       "noctalia/world_clock"
       "noctalia/kaomoji"
-    ];
+    ]
+    ++ lib.optional laptop "8bury/lid-guard";
 
     plugin_settings = {
       "barrulus/umbriel-shaders" = {
@@ -155,6 +163,11 @@ let
         anchor = true;
       };
       widget.type = "oldirtty/color_picker:widget";
+      media = {
+        hide_when_no_media = true;
+        show_progress = true;
+      };
+      network.peek = true;
       tray = {
         drawer = true;
         glyph_position = "after";
@@ -165,6 +178,9 @@ let
         hide_passive = false;
         pinned = [ "pangolin-client" ];
       };
+    }
+    // lib.optionalAttrs laptop {
+      lid_guard_2.type = "8bury/lid-guard:lid-guard";
     };
 
     dock = {
@@ -183,6 +199,7 @@ let
       font_family = "Atkinson Hyperlegible Next";
       screen_time_colorize_icons = true;
       screen_time_enabled = true;
+      umbriel_audio_provider_enabled = osConfig.programs.umbriel.enable;
       panel = {
         clipboard_placement = "attached";
         launcher_placement = "attached";
