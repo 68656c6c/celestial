@@ -33,55 +33,6 @@ let
 
   stateDir = "${config.xdg.stateHome}/noctalia";
 
-  noctaliaPkg = osConfig.programs.noctalia.package;
-
-  worldClockZones = [
-    "America/New_York"
-    "America/Detroit"
-    "America/Chicago"
-    "America/Los_Angeles"
-  ];
-
-  worldClockZonesFile = "${stateDir}/plugins/data/noctalia/world_clock/zones.json";
-
-  # Scrolling on the bar clock steps its timezone through local time and the
-  # world clock's zones, read live so zones added in the panel join the cycle.
-  clockCycle = pkgs.writeShellApplication {
-    name = "noctalia-clock-cycle";
-    runtimeInputs = [
-      noctaliaPkg
-      pkgs.jq
-    ];
-    text = ''
-      step=1
-      [ "''${1:-next}" = "prev" ] && step=-1
-
-      mapfile -t ids < <(jq -r '.[] | if type == "string" then . else .id end' "${worldClockZonesFile}" 2>/dev/null)
-      mapfile -t labels < <(jq -r '.[] | if type == "string" then "" else (.label // "") end' "${worldClockZonesFile}" 2>/dev/null)
-      ids=("" "''${ids[@]}")
-      labels=("" "''${labels[@]}")
-
-      current="$(noctalia msg config-get widget.clock.timezone 2>/dev/null | tr -d "'")" || current=""
-      index=0
-      for i in "''${!ids[@]}"; do
-        [ "''${ids[$i]}" = "$current" ] && index=$i
-      done
-      index=$(((index + step + ''${#ids[@]}) % ''${#ids[@]}))
-
-      zone="''${ids[$index]}"
-      label="''${labels[$index]}"
-      if [ -z "$zone" ]; then
-        format="{:%H:%M}"
-      else
-        [ -z "$label" ] && label="$(basename "$zone" | tr _ ' ')"
-        format="{:%H:%M} $label"
-      fi
-
-      noctalia msg config-set widget.clock.timezone "\"$zone\""
-      noctalia msg config-set widget.clock.format "\"$format\""
-    '';
-  };
-
   hasCaldav = osConfig.host.secrets.has "caldav_password";
 
   settings = {
@@ -189,18 +140,13 @@ let
       };
     };
 
-    # Plugin widgets placed on the bar above, by instance id
+    # Widgets placed on the bar above, by instance id
     widget = {
       clock = {
         type = "clock";
-        timezone = "";
-        format = "{:%H:%M}";
-        scroll_repeat = "gesture";
         actions = {
           left = "panel-toggle control-center calendar";
           right = "panel-toggle noctalia/world_clock:panel";
-          scroll_up = "exec ${lib.getExe clockCycle} prev";
-          scroll_down = "exec ${lib.getExe clockCycle} next";
         };
       };
       bar.type = "noctalia/umbriel-companion:bar";
@@ -366,16 +312,6 @@ let
     };
   };
 
-  worldClockZonesJson = pkgs.writeText "world-clock-zones.json" (
-    builtins.toJSON (
-      map (id: {
-        inherit id;
-        label = "";
-        on_bar = true;
-      }) worldClockZones
-    )
-  );
-
   declaredJson = pkgs.writeText "noctalia-declared.json" (builtins.toJSON settings);
 
   hassioToken = osConfig.host.secrets.has "hassio_token";
@@ -400,9 +336,6 @@ in
         | ${pkgs.yj}/bin/yj -jt > "$tmpFile"
 
       $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 "$tmpFile" "$stateFile"
-      ${pkgs.coreutils}/bin/rm -f "$tmpFile"
-
-      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -D -m 0644 ${worldClockZonesJson} "${worldClockZonesFile}"
     ''
   );
 
