@@ -33,6 +33,8 @@ let
 
   stateDir = "${config.xdg.stateHome}/noctalia";
 
+  hasCaldav = osConfig.host.secrets.has "caldav_password";
+
   settings = {
     config_version = 20;
 
@@ -57,6 +59,7 @@ let
         "recorder"
         "workspaces"
       ];
+      center = [ "clock" ];
       end = [
         "media"
         "tray"
@@ -67,16 +70,33 @@ let
         "volume"
         "brightness"
         "battery"
-        "keybinds"
         "control-center"
         "session"
       ];
     };
 
-    calendar.enabled = true;
+    calendar = {
+      enabled = true;
+    }
+    // lib.optionalAttrs hasCaldav {
+      account.personal = {
+        type = "caldav";
+        name = "Personal";
+        provider = "custom";
+        server_url = "https://dav.artesia.cloud/";
+        username = "artesia";
+        calendars = [ "personal" ];
+        credential_source = "file";
+        password_file = osConfig.sops.secrets.caldav_password.path;
+      };
+    };
 
     control_center = {
-      calendar.show_week_numbers = true;
+      width = 600;
+      calendar = {
+        show_week_numbers = true;
+        hide_past_events = true;
+      };
       shortcuts = map (type: { inherit type; }) [
         "wifi"
         "bluetooth"
@@ -91,12 +111,10 @@ let
       "oldirtty/color_picker"
       "noctalia/umbriel-companion"
       "barrulus/umbriel-shaders"
-      "kenn/keybind-cheatsheet"
       "prponkshe/umbriel-displays"
       "pozzoo/hassio"
       "icefish/phone-connect"
       "noctalia/screen_recorder"
-      "yuuto/calculator"
       "noctalia/world_clock"
       "noctalia/kaomoji"
     ];
@@ -119,12 +137,18 @@ let
       };
     };
 
-    # Plugin widgets placed on the bar above, by instance id
+    # Widgets placed on the bar above, by instance id
     widget = {
+      clock = {
+        type = "clock";
+        actions = {
+          left = "panel-toggle control-center calendar";
+          right = "panel-toggle noctalia/world_clock:panel";
+        };
+      };
       bar.type = "noctalia/umbriel-companion:bar";
       bar_2.type = "prponkshe/umbriel-displays:bar";
       bar_3.type = "icefish/phone-connect:bar";
-      keybinds.type = "kenn/keybind-cheatsheet:keybinds";
       recorder.type = "noctalia/screen_recorder:recorder";
       shaders-bar.type = "barrulus/umbriel-shaders:shaders-bar";
       status = {
@@ -132,6 +156,16 @@ let
         anchor = true;
       };
       widget.type = "oldirtty/color_picker:widget";
+      tray = {
+        drawer = true;
+        glyph_position = "after";
+        hidden = [
+          "nm-applet"
+          "blueman"
+        ];
+        hide_passive = false;
+        pinned = [ "pangolin-client" ];
+      };
     };
 
     dock = {
@@ -337,7 +371,6 @@ in
         | ${pkgs.yj}/bin/yj -jt > "$tmpFile"
 
       $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 "$tmpFile" "$stateFile"
-      ${pkgs.coreutils}/bin/rm -f "$tmpFile"
     ''
   );
 
