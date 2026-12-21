@@ -27,10 +27,6 @@
       url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
       inputs.home-manager.follows = "home-manager";
     };
-    millennium = {
-      url = "github:SteamClientHomebrew/Millennium?dir=packages/nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     spicetify-nix = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -100,7 +96,6 @@
           niri-float-sticky = inputs.niri-float-sticky.packages.${system}.default;
           huepick = inputs.huepick.packages.${system}.default;
         })
-        inputs.millennium.overlays.default
         inputs.nix-vscode-extensions.overlays.default
         inputs.cachyos-kernel.overlays.default
       ];

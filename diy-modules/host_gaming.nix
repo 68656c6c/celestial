@@ -15,7 +15,7 @@ in
   config = lib.mkIf cfg.enable {
     programs.steam = {
       enable = true;
-      package = pkgs.millennium-steam;
+      package = pkgs.steamWithMillennium;
       extest.enable = true; # steam input in wayland
       extraPackages = [ pkgs.vkbasalt ];
     };

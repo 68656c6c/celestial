@@ -10,7 +10,7 @@ FULL="${FULL:-0}"
 CACHIX_NAME="${CACHIX_CACHE:-$(jq -er '.cachix.url | ltrimstr("https://") | split(".")[0]' "$CACHES")}"
 CACHIX_URL="https://$CACHIX_NAME.cachix.org"
 # cachix is 5 GB: only what takes long to build goes there, not whole hosts
-CACHIX_PACKAGES="${CACHIX_PACKAGES:-nlohmann_json millennium stremio lzbt-systemd}"
+CACHIX_PACKAGES="${CACHIX_PACKAGES:-stremio lzbt-systemd}"
 HAVE_ATTIC="${ATTIC_UP:-true}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 

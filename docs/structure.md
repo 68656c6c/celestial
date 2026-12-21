@@ -24,8 +24,7 @@ flowchart TD
     subgraph pkgset["Package set"]
         nixpkgs["nixpkgs stable 26.11"]
         overlays["overlays/<br/>newer versions of selected apps<br/>+ diy-packages/ as pkgs.diy"]
-        millennium["Millennium overlay<br/>Steam plugin loader"]
-        nixpkgs --> overlays --> millennium
+        nixpkgs --> overlays
     end
 
     flake --> pkgset
