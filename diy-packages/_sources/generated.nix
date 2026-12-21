@@ -22,6 +22,14 @@
       sha256 = "sha256-3dYcEzza+8ewJabvAw7+ccL8mft4urOU80bbqKSmhqU=";
     };
   };
+  discord-phoenix = {
+    pname = "discord-phoenix";
+    version = "2.0.101989";
+    src = fetchurl {
+      url = "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.101989/full.distro";
+      sha256 = "sha256-jbN3ewAq93Li1iQM5hy4NgpSqy872LoujK7tUeOGKm4=";
+    };
+  };
   epic-games-launcher = {
     pname = "epic-games-launcher";
     version = "0.139.0%2Bg4a988bb";

@@ -93,6 +93,7 @@ in
     whatsapp-electron
     pantheon.pantheon-agent-polkit
     diy.helium
+    diy.discord-phoenix
     diy.sunnify
     diy.claude-desktop
     qt6.qtwayland
