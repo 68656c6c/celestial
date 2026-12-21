@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  osConfig,
   ...
 }:
 
@@ -24,14 +25,36 @@ let
     }
   );
   dir = "${config.xdg.configHome}/Bitwarden";
+
+  # Stored per account, so it needs the account's id (host_bitwarden.nix)
+  accountId = osConfig.sops.secrets.bitwarden_account_id.path or null;
+  rememberUntilLock = ''."user_\($id | rtrimstr("\n"))_desktopSettings_sshAgentRememberAuthorizations" = "rememberUntilLock"'';
+
+  seed = pkgs.writeShellScript "bitwarden-seed" ''
+    set -eu
+    export PATH=${
+      lib.makeBinPath [
+        pkgs.coreutils
+        pkgs.jq
+      ]
+    }
+    umask 077
+    mkdir -p "${dir}"
+    cp --no-preserve=mode ${settings} "${dir}/data.json.new"
+    ${lib.optionalString (accountId != null) ''
+      if [ -s ${accountId} ]; then
+        jq --rawfile id ${accountId} '${rememberUntilLock}' ${settings} > "${dir}/data.json.new"
+      fi
+    ''}
+    mv "${dir}/data.json.new" "${dir}/data.json"
+  '';
 in
 {
   # First start only: the same file later holds the login and whatever is
   # changed in the app, so an existing one is never touched.
   home.activation.bitwardenSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [ ! -e "${dir}/data.json" ]; then
-      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -d -m 0700 "${dir}"
-      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0600 ${settings} "${dir}/data.json"
+      $DRY_RUN_CMD ${seed}
     fi
   '';
 }
