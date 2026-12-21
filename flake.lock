@@ -169,20 +169,22 @@
     },
     "huepick": {
       "inputs": {
+        "fenix": [],
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1797804798,
-        "narHash": "sha256-FAyCc6xG0RuSiI/hiSSZcFKSOhH+UpiqERY/haE9CfI=",
+        "lastModified": 1797877000,
+        "narHash": "sha256-7+PvAGAK/bh5U6gMVqdDW0zOhq0HO4h59gNwzY20P7U=",
         "owner": "68656c6c",
         "repo": "huepick",
-        "rev": "4bfe14f32e556cca2c080c264b6a894ab507223e",
+        "rev": "9bde056bcdb7ff06df650269d9a74ec2d1c5a79e",
         "type": "github"
       },
       "original": {
         "owner": "68656c6c",
+        "ref": "v0.3.0",
         "repo": "huepick",
         "type": "github"
       }

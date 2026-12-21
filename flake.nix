@@ -58,10 +58,12 @@
       inputs.nixpkgs.follows = "unstable";
     };
     # Colour picker that names colours and shows them as colour-blind eyes see
-    # them, with its noctalia plugin (pkgs.huepick)
+    # them, with its noctalia plugin (pkgs.huepick). On release tags too; fenix
+    # only serves its Android shell.
     huepick = {
-      url = "github:68656c6c/huepick";
+      url = "github:68656c6c/huepick/v0.3.0";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.fenix.follows = "";
     };
     # Every extension on the VS Code Marketplace, as pkgs.nix-vscode-extensions
     nix-vscode-extensions = {
