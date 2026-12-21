@@ -29,10 +29,11 @@ in
     '';
   };
 
-  # 26.11's rustc denies a `close` declared without libc's return type
+  # 26.11's rustc denies a `close` declared without libc's return type.
+  # A no-op once nixpkgs is newer than NixOS/nixpkgs@c035cb2af1, drop it then.
   squeekboard = prev.squeekboard.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
-      substituteInPlace src/vkeyboard.rs --replace-fail "fn close(fd: i32);" "fn close(fd: i32) -> i32;"
+      substituteInPlace src/vkeyboard.rs --replace-warn "fn close(fd: i32);" "fn close(fd: i32) -> i32;"
     '';
   });
 
