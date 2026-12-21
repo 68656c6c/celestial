@@ -75,7 +75,7 @@ let
         {
           key = "Mod+E";
           title = "File manager";
-          action = ''spawn "dolphin"'';
+          action = ''spawn "luciole"'';
         }
         {
           key = "Mod+Space";

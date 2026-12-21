@@ -187,7 +187,7 @@ lib.mkIf osConfig.programs.sway.enable {
         "${mod}+q" = "exec ghostty +new-window";
         "${mod}+c" = "kill";
         "${mod}+m" = "exec swaynag -t warning -m 'Quit sway?' -B 'Quit' 'swaymsg exit'";
-        "${mod}+e" = "exec dolphin";
+        "${mod}+e" = "exec luciole";
         "${mod}+v" = "floating toggle";
         "${mod}+Shift+v" = "exec type-clipboard";
         "${mod}+Shift+c" = "exec huepick companion";
