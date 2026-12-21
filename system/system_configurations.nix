@@ -87,7 +87,8 @@ in
 
   environment = {
     shells = [ pkgs.nushell ]; # pkexec requires the user shell to be in /etc/shells
-    # Fix open with. Copied out, a link would pull all of Plasma into the closure.
+    # KDE Connect finds no app to open files with otherwise. Copied out, a link
+    # would pull all of Plasma into the closure.
     etc."xdg/menus/applications.menu".source = pkgs.runCommand "applications.menu" { } ''
       cp ${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu $out
     '';
@@ -96,6 +97,9 @@ in
       "/share/applications"
     ];
   };
+
+  # VS Code claims folders too
+  xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
 
   users.users.artesia = {
     isNormalUser = true;

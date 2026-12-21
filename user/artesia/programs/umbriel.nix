@@ -201,7 +201,7 @@ let
     # Defining this table drops Umbriel's built-in binds, so this is all of them.
     [keybinds]
     "Mod+Q" = "spawn ghostty +new-window"
-    "Mod+E" = "spawn dolphin"
+    "Mod+E" = "spawn luciole"
     "Mod+C" = { action = "window-close", repeat = false }
     "Mod+M" = { action = "session-quit", repeat = false }
     "Mod+V" = { action = "window-toggle-floating", repeat = false }
