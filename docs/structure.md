@@ -87,7 +87,7 @@ Three kinds of module:
 |---|---|---|
 | Machine facts | `host.monitors`, `host.cursor`, `host.dmi`, `host.disk`, `host.gpu` | Stated once per host and read back elsewhere: niri and sway write their output blocks from `host.monitors`, disko takes its layout from `host.disk`, the installer finds the host by `host.dmi` |
 | Feature switches | `host.laptop`, `host.fastboot`, `host.secureboot`, `host.bootsplash`, `host.gaming`, `host.upgrade`, `host.tablet`, `host.cameraStream`, `host.eac`, `host.windows`, `host.nas` | One option bundles several settings |
-| Switched on by a secret | `host_backup.nix`, `host_atuin.nix`, `host_github.nix`, `host_hassio.nix` | No option: each is on once `secrets.yaml` holds its secret (`host.secrets.has "<name>"`). The secret it wants is in its top comment |
+| Switched on by a secret | `host_backup.nix`, `host_atuin.nix`, `host_github.nix`, `host_hassio.nix`, `host_bitwarden.nix` | No option: each is on once `secrets.yaml` holds its secret (`host.secrets.has "<name>"`). The secret it wants is in its top comment |
 
 `pangolin_client.nix` and `zen_browser.nix` (the package and its `/etc` policies) have no option and are on everywhere.
 
