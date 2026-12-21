@@ -8,7 +8,12 @@ appimageTools.wrapType2 rec {
   pname = "zen";
   inherit (sources.zen-browser) version src;
 
-  extraBwrapArgs = [ "--unsetenv GDK_BACKEND" ];
+  # buildFHSEnv links only a fixed list of /etc entries, so without this Zen
+  # never sees the policies in /etc/zen.
+  extraBwrapArgs = [
+    "--unsetenv GDK_BACKEND"
+    "--symlink /.host-etc/zen /etc/zen"
+  ];
 
   extraInstallCommands =
     let
