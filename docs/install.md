@@ -25,7 +25,7 @@ The repo is in `~/.dotfiles` with whatever was generated, ready to commit.
 
 A new host logs in with the password from the installer until its key is enrolled:
 
-1. On the new host: sign in to Bitwarden and switch on its SSH agent (commits are signed and pushed with the key it holds), and sign in once in the Pangolin tray app.
+1. On the new host: sign in to Bitwarden (commits are signed and pushed with the key its SSH agent holds), and sign in once in the Pangolin tray app.
 2. On the new host: `cd ~/.dotfiles`, commit, push.
 3. On any enrolled host: `git pull && scripts/rekey.sh`, commit, push.
 4. On the new host: `git pull && nh os switch`.
