@@ -8,18 +8,18 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.353";
+    version = "2.1.355";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.353/linux-x64/claude.zst";
-      sha256 = "sha256-lcOsrMs2KHUhjDaiu5+PMBmnuSKY+b7bvPwbxPpWG7I=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.355/linux-x64/claude.zst";
+      sha256 = "sha256-4OTGLF2cmua4xmEEqz3tyonYtwL93SGiGaROSlehhCY=";
     };
   };
   claude-desktop = {
     pname = "claude-desktop";
-    version = "19.39161.4";
+    version = "19.39161.7";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.4_amd64.deb";
-      sha256 = "sha256-3dYcEzza+8ewJabvAw7+ccL8mft4urOU80bbqKSmhqU=";
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.7_amd64.deb";
+      sha256 = "sha256-4W42fbkU4pdvYxxobY+usFcvwfeDgtEPM1Jog3MMbbo=";
     };
   };
   discord-phoenix = {
@@ -67,10 +67,10 @@
   };
   zen-browser = {
     pname = "zen-browser";
-    version = "1.27b";
+    version = "1.27.1b";
     src = fetchurl {
-      url = "https://github.com/zen-browser/desktop/releases/download/1.27b/zen-x86_64.AppImage";
-      sha256 = "sha256-mSNEJhMLUzCpTDixOWoXc3RG/0rq/yAyMANd7byd4bg=";
+      url = "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen-x86_64.AppImage";
+      sha256 = "sha256-iP34effB4sFEpU6Wveq9BfoYhXABIr/omr2EM3/ig7k=";
     };
   };
 }
