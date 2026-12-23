@@ -9,17 +9,22 @@ let
   pname = "zen";
   inherit (sources.zen-browser) version;
 
-  # Text colour of the Spaces from the light or dark scheme, not from each
-  # Space's own colour: noctalia's theme gives every Space the same background.
-  # The policies in /etc/zen can't set zen.* preferences.
+  # For the preferences the policies in /etc/zen refuse to set: zen.*,
+  # services.sync.* and most of identity.fxaccounts.*
   autoconfig = writeText "zen-autoconfig.js" ''
     pref("general.config.filename", "zen.cfg");
     pref("general.config.obscure_value", 0);
   '';
-  # The first line of an autoconfig file is skipped
+  # The first line of an autoconfig file is skipped.
+  # use-system-colors takes the text colour of the Spaces from the light or dark
+  # scheme, not from each Space's own colour: noctalia's theme gives every Space
+  # the same background.
+  # The sync server itself keeps passwords, cards and addresses out of sync.
   config = writeText "zen.cfg" ''
     //
     defaultPref("zen.theme.use-system-colors", true);
+    defaultPref("identity.fxaccounts.autoconfig.uri", "https://sync.artesia.cloud");
+    defaultPref("services.sync.engine.spaces", true);
   '';
 
   contents = appimageTools.extract {

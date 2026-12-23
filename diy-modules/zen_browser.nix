@@ -26,6 +26,8 @@ in
         Enabled = true;
         ProviderURL = "https://dns.cl2.artesia.cloud/dns-query";
         Fallback = true;
+        # Away from home these names come from Pangolin or the tailnet
+        ExcludedDomains = [ "artesia.cloud" ];
       };
       Preferences = {
         "spellchecker.dictionary_path" = {
