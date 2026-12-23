@@ -8,11 +8,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-4OTGLF2cmua4xmEEqz3tyonYtwL93SGiGaROSlehhCY=",
+            "sha256": "sha256-yBthNJeZjEWy6H37BBajWu++BlanQBoFuY1LEIAy0t8=",
             "type": "url",
-            "url": "https://downloads.claude.ai/claude-code-releases/2.1.355/linux-x64/claude.zst"
+            "url": "https://downloads.claude.ai/claude-code-releases/2.1.357/linux-x64/claude.zst"
         },
-        "version": "2.1.355"
+        "version": "2.1.357"
     },
     "claude-desktop": {
         "cargoLock": null,
@@ -23,11 +23,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-4W42fbkU4pdvYxxobY+usFcvwfeDgtEPM1Jog3MMbbo=",
+            "sha256": "sha256-biHfmGlmntU1hb8sbRbouNjwel6ybSWfK9OySQ/oh7A=",
             "type": "url",
-            "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.7_amd64.deb"
+            "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.56994.1_amd64.deb"
         },
-        "version": "19.39161.7"
+        "version": "19.56994.1"
     },
     "discord-phoenix": {
         "cargoLock": null,

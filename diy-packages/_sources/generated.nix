@@ -8,18 +8,18 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.355";
+    version = "2.1.357";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.355/linux-x64/claude.zst";
-      sha256 = "sha256-4OTGLF2cmua4xmEEqz3tyonYtwL93SGiGaROSlehhCY=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.357/linux-x64/claude.zst";
+      sha256 = "sha256-yBthNJeZjEWy6H37BBajWu++BlanQBoFuY1LEIAy0t8=";
     };
   };
   claude-desktop = {
     pname = "claude-desktop";
-    version = "19.39161.7";
+    version = "19.56994.1";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.39161.7_amd64.deb";
-      sha256 = "sha256-4W42fbkU4pdvYxxobY+usFcvwfeDgtEPM1Jog3MMbbo=";
+      url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_19.56994.1_amd64.deb";
+      sha256 = "sha256-biHfmGlmntU1hb8sbRbouNjwel6ybSWfK9OySQ/oh7A=";
     };
   };
   discord-phoenix = {
