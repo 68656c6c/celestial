@@ -26,7 +26,7 @@ let
   );
   dir = "${config.xdg.configHome}/Bitwarden";
 
-  # Stored per account, so it needs the account's id (host_bitwarden.nix)
+  # Stored per account, so it needs the account's id (host_secrets.nix)
   accountId = osConfig.sops.secrets.bitwarden_account_id.path or null;
   rememberUntilLock = ''."user_\($id | rtrimstr("\n"))_desktopSettings_sshAgentRememberAuthorizations" = "rememberUntilLock"'';
 
