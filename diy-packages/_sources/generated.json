@@ -38,11 +38,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-3qoj67m7huRtPQJ1EFHOesAcxalPVk/zblKJFDCf/u8=",
+            "sha256": "sha256-XAfeyagvi1UQsdkOlftxzgU7LABnoKeyPztHaPYBpGs=",
             "type": "url",
-            "url": "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.102170/full.distro"
+            "url": "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.102204/full.distro"
         },
-        "version": "2.0.102170"
+        "version": "2.0.102204"
     },
     "epic-games-launcher": {
         "cargoLock": null,

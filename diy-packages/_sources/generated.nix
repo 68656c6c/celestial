@@ -24,10 +24,10 @@
   };
   discord-phoenix = {
     pname = "discord-phoenix";
-    version = "2.0.102170";
+    version = "2.0.102204";
     src = fetchurl {
-      url = "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.102170/full.distro";
-      sha256 = "sha256-3qoj67m7huRtPQJ1EFHOesAcxalPVk/zblKJFDCf/u8=";
+      url = "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.102204/full.distro";
+      sha256 = "sha256-XAfeyagvi1UQsdkOlftxzgU7LABnoKeyPztHaPYBpGs=";
     };
   };
   epic-games-launcher = {
