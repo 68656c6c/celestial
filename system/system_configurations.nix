@@ -37,7 +37,7 @@ in
     loader = {
       efi.canTouchEfiVariables = true;
       systemd-boot.enable = true;
-      # a kernel and initrd on the 512 MB ESP for each generation in the menu
+      # a kernel and initrd on the ESP for each generation in the menu
       systemd-boot.configurationLimit = 10;
       systemd-boot.memtest86.enable = true;
     };
@@ -129,12 +129,12 @@ in
   nix = {
     gc = {
       automatic = true;
-      dates = "weekly";
+      dates = "daily";
       options = "--delete-older-than 30d";
     };
     optimise = {
       automatic = true;
-      dates = [ "weekly" ]; # hardlinking the store is heavy IO, not while in use
+      dates = [ "daily" ];
     };
     settings = {
       experimental-features = [
@@ -155,4 +155,7 @@ in
       connect-timeout = 5;
     };
   };
+
+  # On battery the run is skipped, hence daily. nixpkgs' optimise has it already.
+  systemd.services.nix-gc.unitConfig.ConditionACPower = true;
 }

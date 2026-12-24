@@ -17,9 +17,6 @@
   # Lenovo conservation mode: 1 stops charging at 60%, 0 charges to full.
   # Off for travelling, back to 1 when the laptop lives on the charger again.
   services.tlp.settings.STOP_CHARGE_THRESH_BAT0 = 0;
-  host.fastboot.enable = true;
-  host.upgrade.enable = true;
-  host.bootsplash.enable = true;
   host.gpu = "intel";
   host.tablet.enable = true;
   host.cameraStream.enable = true;

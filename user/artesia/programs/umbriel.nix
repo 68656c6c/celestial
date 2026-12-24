@@ -7,7 +7,7 @@
 }:
 
 let
-  inherit (import ../lib/monitors.nix { inherit lib; }) fmtRefresh resolution pangolinMenuX;
+  inherit (import ../lib/monitors.nix { inherit lib; }) fmtRefresh resolution;
 
   environment = lib.concatStringsSep "\n" (
     lib.mapAttrsToList (
@@ -26,8 +26,11 @@ let
     scale = ${builtins.toJSON m.scale}
   '') osConfig.host.monitors;
 
-  # A bare number names a workspace; --index is the position on the monitor,
-  # what niri's focus-workspace means
+  # Pangolin's tray menu is a 946x644 window, transparent but for the menu in
+  # a top corner: the right one on a single screen, the left one with several.
+  pangolinMenuX = if builtins.length osConfig.host.monitors > 1 then "-233" else "387";
+
+  # A bare number names a workspace; --index is the position on the monitor
   workspaceBinds = lib.concatMapStrings (
     i:
     let
@@ -39,8 +42,9 @@ let
     ''
   ) (lib.range 1 10);
 
-  # Mod+P, what niri-pip does in niri.nix. A pinned window floats above the
-  # rest on every workspace of its output, so no sticky daemon is involved.
+  # Mod+P: pins the focused window in the bottom-right corner, above the rest
+  # on every workspace, or lets it go again. Keeps a film that is streamed to
+  # Discord visible, and so at its full frame rate.
   umbrielPip = pkgs.writeShellApplication {
     name = "umbriel-pip";
     runtimeInputs = [
@@ -62,8 +66,7 @@ let
   launcher = if noctalia then "noctalia msg panel-toggle launcher" else lib.getExe pkgs.fuzzel;
   lock = if noctalia then "noctalia msg session lock" else "${lib.getExe pkgs.swaylock} -f";
 
-  # Umbriel has no screenshot UI of its own. grim, slurp and satty as in
-  # niri-annotate, so hosts without noctalia have them too.
+  # Umbriel has no screenshot UI of its own, and nymphe has no noctalia
   umbrielScreenshot = pkgs.writeShellApplication {
     name = "umbriel-screenshot";
     runtimeInputs = [
@@ -105,8 +108,6 @@ let
     [input.keyboard]
     layout = "us"
 
-    # niri switches off what its config leaves out, Umbriel keeps libinput's
-    # default, which has disable-while-typing on
     [input.touchpad]
     tap = true
     disable_while_typing = false
@@ -148,8 +149,8 @@ let
     enabled = true
     action = "overview-open"
 
-    # Bitwarden popouts. Opening rules are checked again when the first title
-    # arrives, which niri needs the niri-autofloat watcher for.
+    # Bitwarden popouts. Firefox-based browsers prefix extension windows,
+    # Chromium-based ones carry the bare page title.
     [[window_rule]]
     match.app_id = '^zen$'
     match.title = '^Extension: \(Bitwarden Password Manager\)'
@@ -184,11 +185,11 @@ let
     match.app_id = '^Pangolin-client$'
     default_floating = true
 
-    # Pangolin's tray menu, see niri.nix
+    # Its tray menu, above the tray
     [[window_rule]]
     match.app_id = '^Pangolin-client$'
     match.title = '^pangolin-client$'
-    default_position = { x = ${pangolinMenuX osConfig.host.monitors}, y = -233, anchor = "bottom_right" }
+    default_position = { x = ${pangolinMenuX}, y = -233, anchor = "bottom_right" }
     border_width = 0
     shadow = false
 

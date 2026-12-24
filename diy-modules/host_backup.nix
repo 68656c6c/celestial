@@ -50,5 +50,5 @@ lib.mkIf enabled {
     ];
   };
 
-  host.laptop.onAC.restic-backups-home = "backup";
+  systemd.services.restic-backups-home.unitConfig.ConditionACPower = true;
 }

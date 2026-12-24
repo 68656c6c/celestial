@@ -73,7 +73,6 @@ in
     sops
     nurl
     nushell
-    xwayland-satellite
     brightnessctl
     playerctl
     bitwarden-desktop

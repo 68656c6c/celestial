@@ -61,10 +61,12 @@ in
 
     services.btrfs.autoScrub = lib.mkIf (cfg.layout == "btrfs") {
       enable = true;
-      interval = "monthly";
+      interval = "weekly"; # skipped on battery
       fileSystems = [ "/" ];
     };
-    host.laptop.onAC = lib.mkIf (cfg.layout == "btrfs") { "btrfs-scrub--" = "btrfs scrub"; };
+    systemd.services."btrfs-scrub@" = lib.mkIf (cfg.layout == "btrfs") {
+      unitConfig.ConditionACPower = true;
+    };
 
     # Switching an unencrypted install to this leaves a system that waits, on
     # the next boot, for a LUKS volume that is not there

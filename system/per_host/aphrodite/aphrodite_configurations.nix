@@ -9,10 +9,7 @@
   host.disk.encrypt = true;
   host.secureboot.enable = true;
   host.gpu = "intel";
-  host.fastboot.enable = true;
-  host.upgrade.enable = true;
   host.gaming.enable = true;
-  host.bootsplash.enable = true;
 
   host.monitors = [
     {

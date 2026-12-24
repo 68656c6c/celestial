@@ -6,7 +6,7 @@ Four things here are not stock NixOS:
 
 - **attic**: the self-hosted binary cache
 - **Pangolin**: the self-hosted tunnel that publishes attic and other lab services
-- **noctalia**: the desktop shell on top of niri
+- **noctalia**: the desktop shell on top of Umbriel
 - **Chaotic Nyx**: the third-party package set io takes its CachyOS kernel from
 
 ## How a machine is built
@@ -60,10 +60,10 @@ Adding a file is enough in `system/`, `system/per_host/<name>/`, `diy-modules/`,
 
 | Host | Type | Compositor | In short |
 |---|---|---|---|
-| io | desktop | niri, Umbriel | NVIDIA, three monitors, CachyOS LTS kernel, Sunshine, label printer, VM and media tools, ext4, dual boot with Windows |
-| ganymedes | laptop | niri, sway, Umbriel | Intel with the GTX 970M on PRIME offload, patched speaker wiring |
-| nymphe | laptop | sway, Umbriel | the light one: no xwayland, no game launchers, foot, tablet mode, webcam stream for OBS |
-| aphrodite | laptop | niri, Umbriel | encrypted disk on the TPM, Secure Boot, fingerprint unlock, boot animation |
+| io | desktop | Umbriel | NVIDIA, three monitors, CachyOS LTS kernel, Sunshine, label printer, VM and media tools, ext4, dual boot with Windows |
+| ganymedes | laptop | Umbriel | Intel with the GTX 970M on PRIME offload, patched speaker wiring |
+| nymphe | laptop | Umbriel, sway | the light one: no xwayland, no game launchers, foot, tablet mode, webcam stream for OBS |
+| aphrodite | laptop | Umbriel | encrypted disk on the TPM, Secure Boot, fingerprint unlock, boot animation |
 
 ## Layers
 
@@ -84,9 +84,9 @@ Three kinds of module:
 
 | Kind | Options | How it works |
 |---|---|---|
-| Machine facts | `host.monitors`, `host.cursor`, `host.dmi`, `host.disk`, `host.gpu` | Stated once per host and read back elsewhere: niri and sway write their output blocks from `host.monitors`, disko takes its layout from `host.disk`, the installer finds the host by `host.dmi` |
-| Feature switches | `host.laptop`, `host.fastboot`, `host.secureboot`, `host.bootsplash`, `host.gaming`, `host.upgrade`, `host.tablet`, `host.cameraStream`, `host.eac`, `host.windows`, `host.nas` | One option bundles several settings |
-| Switched on by a secret | `host_backup.nix`, `host_atuin.nix`, `host_github.nix`, `host_hassio.nix`, `host_bitwarden.nix` | No option: each is on once `secrets.yaml` holds its secret (`host.secrets.has "<name>"`). The secret it wants is in its top comment |
+| Machine facts | `host.monitors`, `host.cursor`, `host.dmi`, `host.disk`, `host.gpu` | Stated once per host and read back elsewhere: Umbriel and sway write their output blocks from `host.monitors`, disko takes its layout from `host.disk`, the installer finds the host by `host.dmi` |
+| Feature switches | `host.laptop`, `host.fastboot`, `host.secureboot`, `host.bootsplash`, `host.gaming`, `host.upgrade`, `host.tablet`, `host.cameraStream`, `host.eac`, `host.windows`, `host.nas` | One option bundles several settings. `fastboot`, `bootsplash` and `upgrade` are on unless a host turns them off |
+| Switched on by a secret | `host_backup.nix`, `host_atuin.nix`, `userSecrets` in `host_secrets.nix` | No option: each is on once `secrets.yaml` holds its secret (`host.secrets.has "<name>"`). `userSecrets` lists the ones programs running as artesia read |
 
 `pangolin_client.nix` and `zen_browser.nix` (the package and its `/etc` policies) have no option and are on everywhere.
 
@@ -94,8 +94,7 @@ Three kinds of module:
 
 - `programs/`: one file per application.
 - `lib/`: what several of them share. `monitors.nix` turns `host.monitors` into compositor settings. `session.nix` holds the Wayland session variables and the Bitwarden SSH agent socket, which `system/` reads as well.
-- `niri.nix`, `sway.nix` and `umbriel.nix` only apply where the host enables that compositor. Umbriel is on everywhere, as a session picked at the login screen.
-- `niri.nix` holds every bind in one table. The config and niri's hotkey overlay are generated from it. `umbriel.nix` repeats those binds by hand in Umbriel's action names.
+- `umbriel.nix` applies everywhere. `sway.nix` only on nymphe, whose tablet mode and camera button need it; the session is picked at the login screen.
 - Umbriel and Luciole come from their own flakes, pinned to a release tag in `flake.nix`. When editing `umbriel.nix`, take keys and actions from that tag (`docs/user/` in the source, or `umbriel config schema` on a host), not from the website, which describes main.
 
 ## Where does a change go?
@@ -113,6 +112,7 @@ Three kinds of module:
 | A VS Code extension | its Marketplace id in `programs.vscode.extensions`, `system/system_programs.nix`; the version follows `flake.lock` |
 | A newer version of an app on every machine | `overlays/default.nix` |
 | A package nixpkgs marks insecure | `<stable or unstable>.<name> = true` in `overlays/permit.nix` |
+| A secret one of artesia's programs reads | its name in `userSecrets`, `diy-modules/host_secrets.nix` |
 | A module that switches on when a secret exists | `lib.mkIf (config.host.secrets.has "<name>")` in the module, the secret in `secrets/secrets.yaml` |
 | A session variable every compositor should set | `user/artesia/lib/session.nix` |
 | A binary cache, its URL or its key | `caches.json` |

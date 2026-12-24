@@ -9,7 +9,11 @@ let
 in
 
 {
-  options.host.fastboot.enable = lib.mkEnableOption "faster boot: nixos-init, /etc overlay, userborn, no boot menu";
+  options.host.fastboot.enable =
+    lib.mkEnableOption "faster boot: nixos-init, /etc overlay, userborn, no boot menu"
+    // {
+      default = true;
+    };
 
   config = lib.mkIf cfg.enable {
     boot.loader.timeout = lib.mkDefault 0;

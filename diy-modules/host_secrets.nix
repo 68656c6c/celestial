@@ -19,6 +19,14 @@ let
     in
     if line == null then null else lib.findFirst (lib.hasPrefix "age1") null (lib.splitString " " line);
   readable = hostKey != null && lib.hasInfix hostKey secrets;
+
+  # Read by programs running as artesia. Each is on once secrets.yaml has it.
+  userSecrets = [
+    "bitwarden_account_id" # global_account_activeAccountId in ~/.config/Bitwarden/data.json
+    "caldav_password" # noctalia's calendar
+    "github_token" # nushell sets GH_TOKEN from it, so gh needs no login per host
+    "hassio_token" # Home Assistant long-lived token, for noctalia's hassio plugin
+  ];
 in
 
 {
@@ -38,4 +46,9 @@ in
       description = "Whether secrets.yaml has a top-level entry with this name that this host can decrypt.";
     };
   };
+
+  config.sops.secrets = lib.genAttrs (lib.filter config.host.secrets.has userSecrets) (_: {
+    sopsFile = ../secrets/secrets.yaml;
+    owner = "artesia";
+  });
 }

@@ -14,9 +14,6 @@ in
   networking.hostName = "io";
   host.disk.layout = "ext4";
   host.gpu = "nvidia";
-  host.fastboot.enable = true;
-  host.bootsplash.enable = true;
-  host.upgrade.enable = true;
   host.gaming.enable = true;
   host.secureboot.enable = true;
   # its own boot entry for games behind Easy Anti-Cheat: reboot-eac
@@ -65,14 +62,15 @@ in
     package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
   };
 
-  # keep wayland compositors from hoarding vram on the 4gb card (niri wiki)
+  # keep wayland compositors from hoarding vram on the 4gb card (niri wiki);
+  # matched by the name of the binary behind the wrapper
   environment.etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json".text =
     builtins.toJSON {
       rules = [
         {
           pattern = {
             feature = "procname";
-            matches = "niri";
+            matches = ".umbriel-wrapped";
           };
           profile = "Limit Free Buffer Pool On Wayland Compositors";
         }

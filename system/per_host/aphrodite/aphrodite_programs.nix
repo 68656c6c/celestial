@@ -1,8 +1,5 @@
 { ... }:
 
 {
-  programs = {
-    niri.enable = true;
-    noctalia.enable = true;
-  };
+  programs.noctalia.enable = true;
 }

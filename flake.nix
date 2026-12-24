@@ -31,11 +31,6 @@
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Floating windows that follow the active workspace (niri has no sticky windows)
-    niri-float-sticky = {
-      url = "github:probeldev/niri-float-sticky";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # CachyOS's signed EAC kernel, its signed modules and systemd-boot, as
     # pkgs.cachyosKernels (host.eac). Their nixpkgs is not used.
     cachyos-kernel = {
@@ -93,7 +88,6 @@
       overlays = [
         (import ./overlays {
           unstable = unstablePkgs;
-          niri-float-sticky = inputs.niri-float-sticky.packages.${system}.default;
           huepick = inputs.huepick.packages.${system}.default;
         })
         inputs.nix-vscode-extensions.overlays.default

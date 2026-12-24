@@ -1,7 +1,6 @@
 { lib, osConfig, ... }:
 
-# sway only: under niri the portal screenshot path handles a single output and
-# the overlay covers one monitor, so niri uses its own screenshot UI instead.
+# sway only: Umbriel's screenshots are grim, slurp and satty (umbriel.nix)
 lib.mkIf osConfig.programs.sway.enable {
   services.flameshot = {
     enable = true;

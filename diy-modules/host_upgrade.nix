@@ -248,7 +248,11 @@ in
 
 {
   options.host.upgrade = {
-    enable = lib.mkEnableOption "following main: every hour, build this host's system for the newest commit on main and make it the boot default. Every package comes from a cache, only the glue that assembles the system is built here; a generation made by hand is left alone";
+    enable =
+      lib.mkEnableOption "following main: every hour, build this host's system for the newest commit on main and make it the boot default. Every package comes from a cache, only the glue that assembles the system is built here; a generation made by hand is left alone"
+      // {
+        default = true;
+      };
 
     operation = lib.mkOption {
       type = lib.types.enum [
@@ -278,8 +282,7 @@ in
     systemd.services.celestial-upgrade-now = unit "now";
     environment.systemPackages = [ now ];
 
-    # Not behind the mains gate of host.laptop: with nothing new this is one
-    # git request and no notification.
+    # On battery too: with nothing new this is one git request.
     systemd.timers.celestial-upgrade = {
       wantedBy = [ "timers.target" ];
       timerConfig = {

@@ -145,8 +145,6 @@ write_new "$HOST_DIR/${HOSTNAME}_configurations.nix" << EOF
   networking.hostName = "$HOSTNAME";
   $DMI_LINE
   $GPU_LINE
-  host.fastboot.enable = true;
-  host.upgrade.enable = true;
   host.gaming.enable = true;
 
   $MONITORS_BLOCK
@@ -172,11 +170,7 @@ write_new "$HOST_DIR/${HOSTNAME}_programs.nix" << EOF
 { ... }:
 
 {
-  programs = {
-    # compositor: niri with noctalia, or sway.enable = true
-    niri.enable = true;
-    noctalia.enable = true;
-  };
+  programs.noctalia.enable = true;
 }
 EOF
 
