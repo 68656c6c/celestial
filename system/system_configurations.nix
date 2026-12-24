@@ -129,12 +129,12 @@ in
   nix = {
     gc = {
       automatic = true;
-      dates = "weekly";
+      dates = "daily";
       options = "--delete-older-than 30d";
     };
     optimise = {
       automatic = true;
-      dates = [ "weekly" ]; # hardlinking the store is heavy IO, not while in use
+      dates = [ "daily" ];
     };
     settings = {
       experimental-features = [
@@ -155,4 +155,7 @@ in
       connect-timeout = 5;
     };
   };
+
+  # On battery the run is skipped, hence daily. nixpkgs' optimise has it already.
+  systemd.services.nix-gc.unitConfig.ConditionACPower = true;
 }

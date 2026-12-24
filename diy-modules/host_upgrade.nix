@@ -278,8 +278,7 @@ in
     systemd.services.celestial-upgrade-now = unit "now";
     environment.systemPackages = [ now ];
 
-    # Not behind the mains gate of host.laptop: with nothing new this is one
-    # git request and no notification.
+    # On battery too: with nothing new this is one git request.
     systemd.timers.celestial-upgrade = {
       wantedBy = [ "timers.target" ];
       timerConfig = {
