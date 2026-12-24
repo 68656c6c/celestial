@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -6,6 +7,10 @@
 }:
 let
   session = import ../user/artesia/lib/session.nix;
+  # The whole Marketplace: the newest release of each that runs on this VS Code
+  marketplace =
+    (pkgs.nix-vscode-extensions.forVSCodeVersion config.programs.vscode.package.version)
+    .vscode-marketplace-release;
   umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
@@ -74,28 +79,29 @@ in
     nix-ld.enable = true;
     vscode = {
       enable = true;
-      # By Marketplace id, lowercase. Versions are pinned in
-      # diy-modules/vscode_marketplace.lock.json, refreshed daily by CI.
-      marketplaceExtensions = [
-        "jnoortheen.nix-ide"
-        "ms-azuretools.vscode-docker"
-        "eamodio.gitlens"
-        "tamasfe.even-better-toml"
-        "ms-python.python"
-        "vscode-icons-team.vscode-icons"
-        "thenuprojectcontributors.vscode-nushell-lang"
-        "mads-hartmann.bash-ide-vscode"
-        "rogalmic.bash-debug"
-        "redhat.ansible"
-        "redhat.vscode-yaml" # ansible depends on it
-        "hashicorp.terraform"
-        "esbenp.prettier-vscode"
-        "ms-vscode.powershell"
-        "bmuskalla.vscode-tldr"
-        "coder.coder-remote"
-      ];
-      # coder connects through it; the Marketplace has no release for this VS Code
-      extensions = [ pkgs.vscode-extensions.ms-vscode-remote.remote-ssh ];
+      # By Marketplace id, lowercase
+      extensions =
+        with marketplace;
+        [
+          jnoortheen.nix-ide
+          ms-azuretools.vscode-docker
+          eamodio.gitlens
+          tamasfe.even-better-toml
+          ms-python.python
+          vscode-icons-team.vscode-icons
+          thenuprojectcontributors.vscode-nushell-lang
+          mads-hartmann.bash-ide-vscode
+          rogalmic.bash-debug
+          redhat.ansible
+          redhat.vscode-yaml # ansible depends on it
+          hashicorp.terraform
+          esbenp.prettier-vscode
+          ms-vscode.powershell
+          bmuskalla.vscode-tldr
+          coder.coder-remote
+        ]
+        # coder connects through it; the Marketplace has no release for this VS Code
+        ++ [ pkgs.vscode-extensions.ms-vscode-remote.remote-ssh ];
     };
   };
 }

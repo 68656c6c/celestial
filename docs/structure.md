@@ -110,7 +110,7 @@ Three kinds of module:
 | A feature some machines switch on, with several parts | feature switch in `diy-modules/`, like `host.laptop` |
 | An application's own settings | `user/artesia/programs/<application>.nix` |
 | Software nixpkgs lacks | a `.nix` file in `diy-packages/`, it becomes `pkgs.diy.<file name>` |
-| A VS Code extension | its Marketplace id in `programs.vscode.marketplaceExtensions`, `system/system_programs.nix`; CI pins the version |
+| A VS Code extension | its Marketplace id in `programs.vscode.extensions`, `system/system_programs.nix`; the version follows `flake.lock` |
 | A newer version of an app on every machine | `overlays/default.nix` |
 | A package nixpkgs marks insecure | `<stable or unstable>.<name> = true` in `overlays/permit.nix` |
 | A module that switches on when a secret exists | `lib.mkIf (config.host.secrets.has "<name>")` in the module, the secret in `secrets/secrets.yaml` |
