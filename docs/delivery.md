@@ -15,11 +15,11 @@ flowchart LR
     deploy["scripts/deploy.nu<br/>nix fmt, lint,<br/>switch, commit, push"] --> main[("main branch on GitHub")]
     deploy -->|"apply config"| local["current machine"]
 
-    main -->|"on push"| ci["GitHub Actions: build-hosts.yml<br/>lint next to one job per machine"]
+    main -->|"on push"| ci["GitHub Actions: build-hosts.yml<br/>lint next to one job for every machine"]
     ci -->|"push token"| pangolin["tailnet<br/>attic.cl2.artesia.cloud"]
     pangolin --> attic[("attic binary cache")]
     upd["GitHub Actions: update-flake.yml<br/>daily"] -->|"lock and app pins,<br/>then build-hosts.yml"| ci
-    upd -->|"pull request with the new lock,<br/>merged once built"| main
+    upd -->|"pushed once built"| main
 
     attic -->|"host.upgrade: download the packages,<br/>build the glue locally<br/>(lab network or Pangolin client)"| hostsbox["io / ganymedes / nymphe / aphrodite"]
     ci --> cachix[("cachix<br/>slow builds only")] --> hostsbox
@@ -44,8 +44,9 @@ Two words used below:
 
 `.github/workflows/build-hosts.yml` runs on every push to `main` and on pull requests. A push that only touches documentation builds nothing.
 
-- It runs `nix flake check` next to one build job per host.
-- Each job builds the packages no cache has, not the glue, and pushes them to attic.
+- It runs `nix flake check` next to one build job for all hosts.
+- That job builds the packages no cache has, not the glue, and pushes them to attic. What hosts share is built once.
+- There is no split between shared and per-host files: the cache already tells what a commit changed, per package.
 - The slow packages (`CACHIX_PACKAGES` in `scripts/build-hosts.sh`) also go to cachix.
 - Pull requests from this repository push too, so the merge has nothing left to build. Forks and Dependabot build without pushing.
 - With attic out of reach the packages are still built, the slow ones go to cachix, and the run ends red.
@@ -75,10 +76,10 @@ So a host runs the system it assembled itself, not a store path CI built. CI pro
 `.github/workflows/update-flake.yml` bumps `flake.lock` weekly and the pinned apps daily. What it bumps on which day is in the comment at its top. GitHub tends to start it hours after the scheduled time.
 
 1. It builds what every host needs. The weekly lock bump also assembles every host's whole system, as proof the glue still comes together.
-2. Only if that passes it opens a pull request, one per kind, and merges it itself.
-3. It starts `build-hosts.yml` on main, and `installer.yml` for a lock bump. It has to: a merge made with the workflow token starts no push workflow.
+2. Only if that passes it pushes the commit to main, rebased when main has moved.
+3. It starts `installer.yml` for a lock bump, and `build-hosts.yml` when it had to rebase. It has to: a push made with the workflow token starts no workflow.
 
-No pull request means the build failed. One left open did not merge cleanly and needs a hand.
+A red run is an update that did not land; main stays as it was and the next run starts over.
 
 The pinned apps go through `scripts/update-sources.sh`: nvfetcher reads `diy-packages/nvfetcher.toml` and writes `diy-packages/_sources/` (generated, never edited by hand). pangolin-cli only takes a new version in `pangolin-cli.json` once its Go dependency hash is known.
 
@@ -102,4 +103,4 @@ URLs and keys live in `caches.json`, read by the hosts, the installer, the workf
 | secrets `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, optional | a Tailscale OAuth client that owns `tag:github-ci`. The ACL lets that tag reach attic on 443 only. Without it attic has to be reachable from the internet |
 | secret `CACHIX_AUTH_TOKEN` | push token for the public `celestial` cachix cache. The run warns when it is missing or a push fails |
 | variable `ATTIC_PUBLIC_URL`, optional | where CI reaches attic. Default: `attic.server` in `caches.json` |
-| "Allow GitHub Actions to create and approve pull requests" | Settings, Actions, General. `update-flake.yml` opens and merges its pull requests with the workflow token |
+| "Workflow permissions" | `update-flake.yml` pushes to main with the workflow token, so main takes no rule that requires a pull request |
