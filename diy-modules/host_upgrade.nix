@@ -248,7 +248,11 @@ in
 
 {
   options.host.upgrade = {
-    enable = lib.mkEnableOption "following main: every hour, build this host's system for the newest commit on main and make it the boot default. Every package comes from a cache, only the glue that assembles the system is built here; a generation made by hand is left alone";
+    enable =
+      lib.mkEnableOption "following main: every hour, build this host's system for the newest commit on main and make it the boot default. Every package comes from a cache, only the glue that assembles the system is built here; a generation made by hand is left alone"
+      // {
+        default = true;
+      };
 
     operation = lib.mkOption {
       type = lib.types.enum [

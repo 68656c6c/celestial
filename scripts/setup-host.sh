@@ -145,8 +145,6 @@ write_new "$HOST_DIR/${HOSTNAME}_configurations.nix" << EOF
   networking.hostName = "$HOSTNAME";
   $DMI_LINE
   $GPU_LINE
-  host.fastboot.enable = true;
-  host.upgrade.enable = true;
   host.gaming.enable = true;
 
   $MONITORS_BLOCK

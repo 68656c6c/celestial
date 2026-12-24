@@ -11,7 +11,11 @@ in
 
 {
   options.host.bootsplash = {
-    enable = lib.mkEnableOption "boot animation (plymouth) over the boot text, Esc switches between the two";
+    enable =
+      lib.mkEnableOption "boot animation (plymouth) over the boot text, Esc switches between the two"
+      // {
+        default = true;
+      };
 
     theme = lib.mkOption {
       type = lib.types.str;
