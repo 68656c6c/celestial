@@ -1,6 +1,5 @@
 {
   unstable,
-  niri-float-sticky,
   huepick,
 }:
 final: prev:
@@ -14,7 +13,7 @@ in
     pkgs = final;
     inherit sources;
   };
-  inherit niri-float-sticky huepick;
+  inherit huepick;
 
   # nixpkgs electron cannot find libva, so calls and streams are decoded on the
   # CPU. Drop when NixOS/nixpkgs#569737 reaches the stable channel.

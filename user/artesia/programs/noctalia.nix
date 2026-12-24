@@ -238,7 +238,6 @@ let
           "ghostty"
           "helix"
           "kcolorscheme"
-          "niri"
           "qt"
         ]
         ++ lib.optional osConfig.programs.umbriel.enable "umbriel";
