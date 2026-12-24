@@ -8,10 +8,10 @@
 {
   claude-code = {
     pname = "claude-code";
-    version = "2.1.357";
+    version = "2.1.358";
     src = fetchurl {
-      url = "https://downloads.claude.ai/claude-code-releases/2.1.357/linux-x64/claude.zst";
-      sha256 = "sha256-yBthNJeZjEWy6H37BBajWu++BlanQBoFuY1LEIAy0t8=";
+      url = "https://downloads.claude.ai/claude-code-releases/2.1.358/linux-x64/claude.zst";
+      sha256 = "sha256-tse7LR9OAnkI0m2ZVIY2jE4os5Sp8lNNPa37wWYLNhI=";
     };
   };
   claude-desktop = {
@@ -24,10 +24,10 @@
   };
   discord-phoenix = {
     pname = "discord-phoenix";
-    version = "2.0.101989";
+    version = "2.0.102170";
     src = fetchurl {
-      url = "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.101989/full.distro";
-      sha256 = "sha256-jbN3ewAq93Li1iQM5hy4NgpSqy872LoujK7tUeOGKm4=";
+      url = "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/2.0.102170/full.distro";
+      sha256 = "sha256-3qoj67m7huRtPQJ1EFHOesAcxalPVk/zblKJFDCf/u8=";
     };
   };
   epic-games-launcher = {
@@ -67,10 +67,10 @@
   };
   zen-browser = {
     pname = "zen-browser";
-    version = "1.27.1b";
+    version = "1.28b";
     src = fetchurl {
-      url = "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen-x86_64.AppImage";
-      sha256 = "sha256-iP34effB4sFEpU6Wveq9BfoYhXABIr/omr2EM3/ig7k=";
+      url = "https://github.com/zen-browser/desktop/releases/download/1.28b/zen-x86_64.AppImage";
+      sha256 = "sha256-CG61kKS6rAhrZc+T5XKszPyHf8PuxOzJJVv/VFigHzM=";
     };
   };
 }
