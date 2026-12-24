@@ -23,9 +23,9 @@ usage() {
   cat >&2 <<EOF
 Usage: $0 [host...]
 
-Builds what each host needs that no cache has, leaving out the glue every
+Builds what the hosts need that no cache has, leaving out the glue every
 host builds for itself (units, etc, system-path), and pushes it to the attic
-cache. With no arguments, does every host.
+cache. With no arguments, does every host. What they share is built once.
 
 Environment:
   CACHIX_AUTH_TOKEN  when set, or after \`cachix authtoken\`, the packages named in
@@ -90,18 +90,6 @@ push_cachix() {
   nix run --inputs-from "$REPO_ROOT" nixpkgs#cachix -- push "$CACHIX_NAME" "${missing[@]}"
 }
 
-# The safety net: the system as a host would assemble it. Fetches the whole
-# closure, so only on request.
-assemble() {
-  echo "==> $1: assembling the system"
-  if ! nix build --no-link "${caches[@]}" "$2^*"; then
-    echo "    system failed to assemble" >&2
-    phase "$1" "assemble (failed)"
-    return 1
-  fi
-  phase "$1" assemble
-}
-
 hosts=("$@")
 if [ "${#hosts[@]}" -eq 0 ]; then
   all_hosts="$(
@@ -113,14 +101,14 @@ fi
 
 # One line per phase in the log and on the run page: where the time goes
 phase() {
-  echo "    $2 took ${SECONDS}s"
+  echo "    $1 took ${SECONDS}s"
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-    echo "| $1 | $2 | $SECONDS |" >>"$GITHUB_STEP_SUMMARY"
+    echo "| $1 | $SECONDS |" >>"$GITHUB_STEP_SUMMARY"
   fi
   SECONDS=0
 }
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-  printf '| host | phase | seconds |\n| --- | --- | --- |\n' >>"$GITHUB_STEP_SUMMARY"
+  printf '| phase | seconds |\n| --- | --- |\n' >>"$GITHUB_STEP_SUMMARY"
 fi
 
 if [ "$DO_PUSH" = 1 ] && [ "$HAVE_ATTIC" != true ] && [ "$HAVE_CACHIX" = 0 ]; then
@@ -131,111 +119,88 @@ if [ "$DO_PUSH" = 1 ] && [ "$HAVE_CACHIX" = 0 ]; then
   warn "no cachix token, nothing goes to $CACHIX_URL"
 fi
 
-built=()
-skipped=()
 failed=()
-not_on_attic=()
-not_on_cachix=()
-
+drvs=()
+host_caches=""
 for host in "${hosts[@]}"; do
-  attr="$REPO_ROOT#nixosConfigurations.$host.config.system.build.toplevel"
-
   echo "==> $host: evaluating"
   SECONDS=0
   # As an installable, not `nix eval --apply`: on a clean tree the eval
   # cache answers a second run of the same commit at once.
-  if ! drv="$(nix path-info --derivation --no-write-lock-file "$attr")"; then
-    echo "    evaluation failed" >&2
-    failed+=("$host")
+  if ! drv="$(nix path-info --derivation --no-write-lock-file "$REPO_ROOT#nixosConfigurations.$host.config.system.build.toplevel")"; then
+    failed+=("$host does not evaluate")
     continue
   fi
+  drvs+=("$drv")
   # The host's own caches (nyx only where it is used); attic is set up by
   # the caller, it needs the tailnet first
-  host_caches="$(
+  host_caches+=" $(
     nix eval --json --no-write-lock-file "$REPO_ROOT#nixosConfigurations.$host.config.nix.settings.substituters" |
       jq -r --arg attic "$(jq -er .attic.server "$CACHES")" '[.[] | select(startswith($attic) | not)] | join(" ")'
-  )" || host_caches=""
-  caches=(--option extra-substituters "$host_caches")
-  phase "$host" evaluate
-
-  # What no cache has, and of that only the real builds. The glue (units,
-  # etc, system-path) is preferLocalBuild and allowSubstitutes = false:
-  # every host builds its own on upgrade, and building it here would pull in
-  # the whole closure.
-  if ! dry="$(nix build --dry-run "${caches[@]}" "$drv^*" 2>&1)"; then
-    echo "$dry" >&2
-    echo "    dry run failed" >&2
-    failed+=("$host")
-    continue
-  fi
-  mapfile -t missing < <(sed -n 's|^  \(/nix/store/.*\.drv\)$|\1|p' <<<"$dry")
-  targets=()
-  if [ "${#missing[@]}" -gt 0 ]; then
-    mapfile -t targets < <(nix derivation show "${missing[@]}" | jq -r -f "$REPO_ROOT/scripts/real-builds.jq")
-  fi
-  echo "    ${#missing[@]} derivations missing, ${#targets[@]} of them real builds"
-  phase "$host" "dry run"
-  if [ "${#targets[@]}" -eq 0 ]; then
-    if [ "$FULL" = 1 ] && ! assemble "$host" "$drv"; then
-      failed+=("$host")
-      continue
-    fi
-    skipped+=("$host")
-    continue
-  fi
-  printf '      %s\n' "${targets[@]}"
-
-  echo "==> $host: building"
-  # by derivation: the flake is not evaluated a second time
-  if ! nix build --no-link --print-build-logs "${caches[@]}" "${targets[@]/%/^*}"; then
-    echo "    build failed" >&2
-    phase "$host" "build (failed)"
-    failed+=("$host")
-    continue
-  fi
-  phase "$host" build
-  mapfile -t outs < <(nix-store --query --outputs "${targets[@]}")
-
-  if [ "$DO_PUSH" = 1 ]; then
-    attic_ok=1
-    if [ "$HAVE_ATTIC" = true ]; then
-      echo "==> $host: pushing"
-      if ! push_attic "${outs[@]}"; then
-        echo "    push failed" >&2
-        attic_ok=0
-      fi
-      phase "$host" "attic push"
-    else
-      attic_ok=0
-    fi
-    # The slow builds also go to cachix, which answers without the lab
-    # network. Not fatal, attic is the real one.
-    if [ "$HAVE_CACHIX" = 1 ]; then
-      echo "==> $host: slow packages to cachix"
-      if ! push_cachix "${outs[@]}"; then
-        not_on_cachix+=("$host")
-      fi
-      phase "$host" "cachix push"
-    fi
-    if [ "$attic_ok" = 0 ]; then
-      not_on_attic+=("$host")
-      continue
-    fi
-  fi
-
-  if [ "$FULL" = 1 ] && ! assemble "$host" "$drv"; then
-    failed+=("$host")
-    continue
-  fi
-  built+=("$host")
+  )" || true
+  phase "evaluate $host"
 done
+[ "${#drvs[@]}" -gt 0 ] || { echo "no host evaluates" >&2; exit 1; }
+caches=(--option extra-substituters "$(tr -s ' ' '\n' <<<"$host_caches" | sort -u | xargs)")
+
+# What no cache has, and of that only the real builds. The glue (units,
+# etc, system-path) is preferLocalBuild and allowSubstitutes = false:
+# every host builds its own on upgrade, and building it here would pull in
+# the whole closure.
+if ! dry="$(nix build --dry-run "${caches[@]}" "${drvs[@]/%/^*}" 2>&1)"; then
+  echo "$dry" >&2
+  exit 1
+fi
+mapfile -t missing < <(sed -n 's|^  \(/nix/store/.*\.drv\)$|\1|p' <<<"$dry")
+targets=()
+if [ "${#missing[@]}" -gt 0 ]; then
+  mapfile -t targets < <(nix derivation show "${missing[@]}" | jq -r -f "$REPO_ROOT/scripts/real-builds.jq")
+fi
+echo "==> ${#missing[@]} derivations missing, ${#targets[@]} of them real builds"
+phase "dry run"
+
+outs=()
+if [ "${#targets[@]}" -gt 0 ]; then
+  printf '      %s\n' "${targets[@]}"
+  # by derivation: the flake is not evaluated a second time. What did build
+  # is pushed even when something else failed, for the hosts that lack only that.
+  nix build --keep-going --no-link --print-build-logs "${caches[@]}" "${targets[@]/%/^*}" ||
+    failed+=("not everything built")
+  phase build
+  while IFS= read -r out; do
+    if nix-store --check-validity "$out" 2>/dev/null; then outs+=("$out"); fi
+  done < <(nix-store --query --outputs "${targets[@]}")
+fi
+
+if [ "$DO_PUSH" = 1 ] && [ "${#outs[@]}" -gt 0 ]; then
+  if [ "$HAVE_ATTIC" = true ]; then
+    echo "==> pushing"
+    push_attic "${outs[@]}" || failed+=("push to attic")
+    phase "attic push"
+  else
+    failed+=("attic out of reach, nothing pushed there")
+  fi
+  # The slow builds also go to cachix, which answers without the lab
+  # network. Not fatal, attic is the real one.
+  if [ "$HAVE_CACHIX" = 1 ]; then
+    echo "==> slow packages to cachix"
+    push_cachix "${outs[@]}" || warn "push to cachix failed"
+    phase "cachix push"
+  fi
+fi
+
+# The safety net: the systems as the hosts would assemble them. Fetches the
+# whole closures, so only on request.
+if [ "$FULL" = 1 ]; then
+  echo "==> assembling the systems"
+  nix build --keep-going --no-link "${caches[@]}" "${drvs[@]/%/^*}" ||
+    failed+=("not every system assembles")
+  phase assemble
+fi
 
 echo
-echo "==> summary"
-[ "${#built[@]}" -gt 0 ] && echo "    built:   ${built[*]}"
-[ "${#skipped[@]}" -gt 0 ] && echo "    skipped: ${skipped[*]}"
-[ "${#failed[@]}" -gt 0 ] && echo "    failed:  ${failed[*]}"
-[ "${#not_on_attic[@]}" -gt 0 ] && echo "    not on attic: ${not_on_attic[*]}"
-[ "${#not_on_cachix[@]}" -gt 0 ] && warn "not on cachix: ${not_on_cachix[*]}"
-
-[ "${#failed[@]}" -eq 0 ] && { [ "$DO_PUSH" != 1 ] || [ "${#not_on_attic[@]}" -eq 0 ]; }
+if [ "${#failed[@]}" -gt 0 ]; then
+  printf 'failed: %s\n' "${failed[@]}" >&2
+  exit 1
+fi
+echo "${#outs[@]} paths built for: ${hosts[*]}"

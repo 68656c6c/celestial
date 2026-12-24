@@ -1,11 +1,13 @@
 name: build-hosts
 
-# Evaluates every host and builds what no cache has, leaving out the glue
+# Evaluates every host and builds in one job what no cache has. No path
+# filters per host: an unchanged package is in the cache already, whichever
+# file the commit touched, and what hosts share is built once. Left out is the glue
 # that assembles a system (units, etc, system-path): each host builds its own
 # on upgrade. What is built goes to attic. Pull requests from this repository
 # push too, so the merge has nothing left to build. With `full` (update-flake
 # asks for it on the weekly lock bump) each system is assembled as well, and
-# not pushed. Hosts come from the folders under system/per_host.
+# not pushed.
 
 on:
   push:
@@ -63,41 +65,14 @@ jobs:
       - name: Lint and evaluate
         run: nix flake check --no-write-lock-file
 
-  hosts:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      hosts: ${{ steps.hosts.outputs.hosts }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.ref }}
-          persist-credentials: false
-
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-        with:
-          determinate: false
-
-      - name: List hosts
-        id: hosts
-        run: |
-          hosts="$(nix eval --json --no-write-lock-file .#nixosConfigurations --apply builtins.attrNames)"
-          echo "hosts=$hosts" >> "$GITHUB_OUTPUT"
-          echo "building: $hosts"
-
   build:
-    needs: hosts
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 350
     env:
       # Dependabot pull requests run without repository secrets: no attic then
       HAS_ATTIC: ${{ secrets.ATTIC_TOKEN != '' }}
       # Without the token (forks, Dependabot) nothing is pushed
       PUSH: ${{ secrets.ATTIC_TOKEN != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '0' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        host: ${{ fromJSON(needs.hosts.outputs.hosts) }}
     steps:
       # A hosted runner has ~14 GB free, the inputs of a large build can need more
       - uses: wimpysworld/nothing-but-nix@b2574ec1cf1462bee0a34de0fb6ff11ad3c43cb2 # 2026-06-19
@@ -133,9 +108,9 @@ jobs:
             download-attempts = 10
             connect-timeout = 10
             stalled-download-timeout = 60
-            # Every job of a run pulls from attic over the lab uplink at once:
-            # 128 connections each got 500s and HTTP/2 stream resets from it,
-            # and stalls of over an hour. HTTP/1.1 and fewer at a time.
+            # attic sits behind the lab uplink: 128 connections got 500s and
+            # HTTP/2 stream resets from it, and stalls of over an hour.
+            # HTTP/1.1 and fewer at a time.
             http2 = false
             max-substitution-jobs = 24
             http-connections = 32
@@ -156,19 +131,16 @@ jobs:
           tailscale-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           tailscale-secret: ${{ secrets.TS_OAUTH_SECRET }}
 
-      - name: Build and push ${{ matrix.host }}
+      - name: Build and push
         env:
           CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
           ATTIC_UP: ${{ steps.attic.outcome == 'success' }}
           ATTIC_CACHE: ${{ steps.caches.outputs.attic-cache }}
           # attic serves downloads only once it answered, and after cachix:
           # both hold what CI built, cachix is a CDN and attic sits behind
-          # the lab's uplink, which every job of the run shares
+          # the lab's uplink
           NIX_CONFIG: ${{ steps.attic.outcome == 'success' && format('extra-substituters = {0}?priority=45', steps.caches.outputs.attic-url) || '' }}
-          # through the environment, not pasted into the script: the name is a
-          # folder name from the checkout, which on a pull request is anyone's
-          HOST: ${{ matrix.host }}
           # update-flake asks for it on the weekly lock bump: the safety net for
           # what only a full build shows (activation, /etc collisions)
           FULL: ${{ inputs.full && '1' || '0' }}
-        run: ./scripts/build-hosts.sh "$HOST"
+        run: ./scripts/build-hosts.sh
