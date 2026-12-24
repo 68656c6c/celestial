@@ -1,6 +1,6 @@
 # Celestial
 
-My NixOS stack: one flake, home-manager, niri with noctalia, or sway, four machines.
+My NixOS stack: one flake, home-manager, Umbriel with noctalia, four machines.
 
 ## Layout
 
@@ -30,7 +30,7 @@ deploy "message"    # nushell: pull, format, lint, switch, commit, push
 upgrade             # take main's newest system now
 ```
 
-Mod+Shift+Slash shows niri's hotkey overlay.
+Mod+Shift+Slash shows Umbriel's cheatsheet of every bind.
 
 ## How a change reaches every machine
 
