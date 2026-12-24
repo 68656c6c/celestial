@@ -57,7 +57,7 @@
     # them, with its noctalia plugin (pkgs.huepick). On release tags too; fenix
     # only serves its Android shell.
     huepick = {
-      url = "github:68656c6c/huepick/v0.5.0";
+      url = "github:68656c6c/huepick/v0.5.1";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.fenix.follows = "";
     };
