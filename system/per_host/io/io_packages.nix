@@ -25,5 +25,6 @@
     android-tools
     edl
     openmw
+    qFlipper
   ];
 }
