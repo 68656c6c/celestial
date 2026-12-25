@@ -65,7 +65,7 @@ Also:
 
 - `upgrade` does it now.
 - A machine on a generation made by hand is left alone until `upgrade` is run there.
-- The checkout in `~/.dotfiles` does not follow. `git pull` before any switch by hand; `nos` refuses a checkout that is behind.
+- The checkout in `~/.dotfiles` is fast-forwarded every hour too, when it is on main without local commits. In any other state it is left alone; `nos` and `deploy` pull first anyway.
 - Every notification also lands in `journalctl -u celestial-upgrade` as `notifying: …`.
 - `tests/upgrade.nix` runs the unit in a VM as part of `nix flake check`.
 
