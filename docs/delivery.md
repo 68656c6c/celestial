@@ -73,13 +73,13 @@ So a host runs the system it assembled itself, not a store path CI built. CI pro
 
 ## Scheduled updates
 
-`.github/workflows/update-flake.yml` bumps `flake.lock` weekly and the pinned apps daily. What it bumps on which day is in the comment at its top. GitHub tends to start it hours after the scheduled time.
+`.github/workflows/update-flake.yml` runs daily. It bumps the pinned apps every time, and `flake.lock` once its nixpkgs is a week old. An input that is broken upstream stays where it was; the rest still go out. GitHub tends to start it hours after the scheduled time.
 
-1. It builds what every host needs. The weekly lock bump also assembles every host's whole system, as proof the glue still comes together.
+1. It builds what every host needs. A lock bump also assembles every host's whole system, as proof the glue still comes together.
 2. Only if that passes it pushes the commit to main, rebased when main has moved.
 3. It starts `installer.yml` for a lock bump, and `build-hosts.yml` when it had to rebase. It has to: a push made with the workflow token starts no workflow.
 
-A red run is an update that did not land; main stays as it was and the next run starts over.
+A red run is an update that did not land; main stays as it was and the next day's run tries again. When nixpkgs on main is over 14 days old, every host says so.
 
 The pinned apps go through `scripts/update-sources.sh`: nvfetcher reads `diy-packages/nvfetcher.toml` and writes `diy-packages/_sources/` (generated, never edited by hand). pangolin-cli only takes a new version in `pangolin-cli.json` once its Go dependency hash is known.
 

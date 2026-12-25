@@ -114,6 +114,17 @@ let
         rm -f "$state/told"
       fi
 
+      # Updates that stop landing leave main buildable, so nothing else here
+      # notices. The system's name has the nixpkgs date. Told once a week.
+      if [[ "$main_out" =~ \.(20[0-9]{6})\. ]]; then
+        age=$((($(date +%s) - $(date -d "''${BASH_REMATCH[1]}" +%s)) / 86400))
+        if [ "$age" -gt 14 ] && [ -z "$(find "$state/stale" -mtime -7 2> /dev/null)" ]; then
+          if notify "main has an old nixpkgs" "It is $age days old, updates have stopped landing. Look at the update-flake runs on GitHub."; then
+            touch "$state/stale"
+          fi
+        fi
+      fi
+
       current="$(readlink -f /nix/var/nix/profiles/system)"
       # nixos-rebuild sets the profile before it installs the boot entry: a
       # run that died in between left `pending` and is done again.

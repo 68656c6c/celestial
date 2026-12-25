@@ -1,19 +1,19 @@
 name: update-flake
 
-# Scheduled bumps. Mondays: flake.lock, the inputs pinned to a release tag
-# (umbriel, luciole, lanzaboote, huepick) and the apps in
-# diy-packages/nvfetcher.toml. The other days: those apps alone. The commit is
-# built on <branch>-candidate first, so what every host needs is cached
-# before it lands on main, and the hosts pick it up within the hour. A failed
-# run leaves main as it was. On a lock bump every host's whole system is
-# assembled as well, the weekly proof that the glue the hosts build still
-# comes together. The build is called from here on purpose: a push made with
-# GITHUB_TOKEN never triggers other workflows.
+# Runs daily. The apps in diy-packages/nvfetcher.toml move every day,
+# flake.lock and the inputs pinned to a release tag (umbriel, luciole,
+# lanzaboote, huepick) once the locked nixpkgs is a week old, so a bump that
+# did not land is tried again the next day. The commit is built on
+# <branch>-candidate first, so what every host needs is cached before it lands
+# on main, and the hosts pick it up within the hour. A failed run leaves main
+# as it was. On a lock bump every host's whole system is assembled as well, the
+# proof that the glue the hosts build still comes together. The build is called
+# from here on purpose: a push made with GITHUB_TOKEN never triggers other
+# workflows.
 
 on:
   schedule:
-    - cron: "23 4 * * 1"
-    - cron: "23 4 * * 0,2-6"
+    - cron: "23 4 * * *"
   workflow_dispatch:
     inputs:
       what:
@@ -44,22 +44,18 @@ jobs:
       changed: ${{ steps.push.outputs.changed }}
       branch: ${{ steps.plan.outputs.branch }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - name: Decide what to update
         id: plan
         env:
           EVENT: ${{ github.event_name }}
-          SCHEDULE: ${{ github.event.schedule }}
           WHAT: ${{ inputs.what }}
         run: |
           case "$EVENT" in
             schedule)
-              [ "$SCHEDULE" = "23 4 * * 0,2-6" ] && what=browsers || what=all
-              # Monday's candidate is only deleted once it is on main: still
-              # there on Tuesday means the lock bump failed, so Tuesday tries it again
-              if [ "$what" = browsers ] && [ "$(date -u +%u)" = 2 ] \
-                && git ls-remote --exit-code --heads "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" update/flake-lock-candidate >/dev/null 2>&1; then
-                what=all
-              fi
+              locked="$(jq -er '.nodes[.nodes.root.inputs.nixpkgs].locked.lastModified' flake.lock)"
+              [ $(($(date +%s) - locked)) -ge $((7 * 86400)) ] && what=all || what=browsers
               ;;
             *) what="${WHAT:-all}" ;;
           esac
@@ -75,8 +71,6 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "updating: $what -> $branch"
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
           determinate: false
@@ -89,7 +83,15 @@ jobs:
         run: |
           : > "$RUNNER_TEMP/summary.txt"
           if [ "$WHAT" != browsers ]; then
-            nix flake update 2>&1 | tee "$RUNNER_TEMP/update.log"
+            # one at a time: an input that is broken upstream stays where it was
+            # and the rest still go out
+            : > "$RUNNER_TEMP/update.log"
+            for input in $(jq -er '.nodes.root.inputs | keys[]' flake.lock); do
+              if ! nix flake update "$input" 2>&1 | tee -a "$RUNNER_TEMP/update.log"; then
+                echo "::warning::$input could not be updated, it stays where it was"
+                echo "$input: could not be updated" >> "$RUNNER_TEMP/summary.txt"
+              fi
+            done
             grep -E "^(• Updated input|    '|  → )" "$RUNNER_TEMP/update.log" >> "$RUNNER_TEMP/summary.txt" || true
             # nix flake update leaves a tag where it is. One that fails stays
             # on its tag and the rest still go out.
