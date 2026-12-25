@@ -185,11 +185,32 @@ let
       # without --no-reexec it first builds nixos-rebuild from a channel this
       # flake-only machine does not have
       touch "$state/pending"
+
+      # The boot menu holds the last ten generations, run or not. The one made
+      # here last is replaced if it never ran: a week of upgrades without a
+      # reboot would push the running system out. Same boot as when it was
+      # staged, and not switched to: it cannot have run. Its root stays until
+      # the menu is written anew, the old entry still points at it.
+      profile=/nix/var/nix/profiles/system
+      boot="$(cat /proc/sys/kernel/random/boot_id)"
+      staged=""
+      [ -e "$state/staged" ] && staged="$(cat "$state/staged")"
+      link="$(readlink "$profile")"
+      if [ "$staged" = "$boot $link $current" ] && [ "$main_out" != "$current" ] \
+        && [ "$current" != "$(readlink -f /run/booted-system)" ] \
+        && [ "$current" != "$(readlink -f /run/current-system)" ]; then
+        nix-store --realise --add-root "$state/replaced" "$current" > /dev/null
+        nix-env --profile "$profile" --set "$main_out"
+        number="''${link#system-}"
+        nix-env --profile "$profile" --delete-generations "''${number%-link}"
+      fi
+
       if ! nixos-rebuild ${cfg.operation} --no-reexec --store-path "$main_out"; then
         notify_once "System update failed" "main ($short) was downloaded but not installed. journalctl -u celestial-upgrade"
         exit 1
       fi
-      rm -f "$state/pending"
+      rm -f "$state/pending" "$state/replaced"
+      printf '%s\n' "$boot $(readlink "$profile") $main_out" > "$state/staged"
       printf '%s\n' "$main_out" > "$state/followed"
       echo "now on main ($short)"
       notify "System updated to main" ${
