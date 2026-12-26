@@ -113,6 +113,7 @@ in
         "/var/lib/sops-nix/password";
     extraGroups = [
       "networkmanager"
+      "tss"
       "wheel"
       "ydotool"
     ];
@@ -122,6 +123,7 @@ in
     pam.services.login.enable = true;
     rtkit.enable = true;
     polkit.enable = true;
+    tpm2.enable = true; # harmless on a machine without a TPM
   };
 
   qt.enable = true;
