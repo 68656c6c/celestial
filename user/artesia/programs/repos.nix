@@ -1,5 +1,6 @@
 {
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -35,6 +36,22 @@ let
       exit "$failed"
     '';
   };
+
+  # Only a fast-forward on main, which a rebase in progress is not on. By URL:
+  # an origin over ssh would need the Bitwarden agent.
+  follow = pkgs.writeShellApplication {
+    name = "follow-dotfiles";
+    runtimeInputs = [ pkgs.git ];
+    text = ''
+      cd "$HOME/.dotfiles"
+      if [ "$(git branch --show-current)" != main ]; then
+        echo "not on main, left alone"
+        exit 0
+      fi
+      GIT_TERMINAL_PROMPT=0 git fetch --quiet ${osConfig.host.upgrade.repo} +main:refs/remotes/origin/main
+      git merge --ff-only --quiet origin/main || echo "no fast-forward, left alone"
+    '';
+  };
 in
 {
   systemd.user.services.clone-repos = {
@@ -51,5 +68,30 @@ in
       RestartSec = 300;
     };
     Install.WantedBy = [ "default.target" ];
+  };
+
+  systemd.user.services.follow-dotfiles = {
+    Unit = {
+      Description = "Fast-forward ~/.dotfiles to main";
+      ConditionPathExists = "%h/.dotfiles/.git";
+      # no network yet: try again
+      StartLimitIntervalSec = 0;
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = lib.getExe follow;
+      Restart = "on-failure";
+      RestartSec = 300;
+    };
+  };
+
+  systemd.user.timers.follow-dotfiles = {
+    Unit.Description = "Fast-forward ~/.dotfiles to main every hour";
+    Timer = {
+      OnCalendar = "hourly";
+      Persistent = true;
+      RandomizedDelaySec = "15m";
+    };
+    Install.WantedBy = [ "timers.target" ];
   };
 }
