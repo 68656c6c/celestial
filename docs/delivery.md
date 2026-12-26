@@ -64,6 +64,7 @@ Two words used below:
 Also:
 
 - `upgrade` does it now.
+- An upgrade that was never booted is replaced by the next one, so the boot menu keeps the systems that ran. Generations made by hand stay.
 - A machine on a generation made by hand is left alone until `upgrade` is run there.
 - The checkout in `~/.dotfiles` does not follow. `git pull` before any switch by hand; `nos` refuses a checkout that is behind.
 - Every notification also lands in `journalctl -u celestial-upgrade` as `notifying: …`.
