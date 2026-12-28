@@ -41,18 +41,18 @@
     # module writes the config. On release tags, which main does not follow
     # (it renames keys); update-flake.yml moves them to the newest release.
     umbriel = {
-      url = "github:noctalia-dev/umbriel/v1.0.0";
+      url = "github:noctalia-dev/umbriel/v1.1.0";
       inputs.nixpkgs.follows = "unstable";
     };
     luciole = {
-      url = "github:noctalia-dev/luciole/v1.1.0";
+      url = "github:noctalia-dev/luciole/v1.3.0";
       inputs.nixpkgs.follows = "unstable";
     };
     # Colour picker that names colours and shows them as colour-blind eyes see
     # them, with its noctalia plugin (pkgs.huepick). On release tags too; fenix
     # only serves its Android shell.
     huepick = {
-      url = "github:68656c6c/huepick/v0.5.1";
+      url = "github:68656c6c/huepick/v0.6.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.fenix.follows = "";
     };
