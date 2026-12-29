@@ -88,12 +88,12 @@
             "name": null,
             "owner": "fosrl",
             "repo": "cli",
-            "rev": "0.24.3",
-            "sha256": "sha256-tC2/VHUbyoF8A6sH0IGiiqbx6Kl53Y2tqZ0C/hOuMZw=",
+            "rev": "0.25.0",
+            "sha256": "sha256-ZF3qHrYEiXCdzvfytQjHcJknNsdasZTCDHcovbcww1U=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "0.24.3"
+        "version": "0.25.0"
     },
     "pangolin-client": {
         "cargoLock": null,
@@ -104,11 +104,11 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-TUH1gjiwThyDASNlEM7YCAudrLjJoKCh2OWUPIFUYNE=",
+            "sha256": "sha256-RsVH+fLi1T2F/gUI4RVeXVu1aJ21ce14U1IO568QN8s=",
             "type": "url",
-            "url": "https://github.com/fosrl/windows-linux/releases/download/linux-0.4.2/pangolin-client-amd64-0.4.2.tar.gz"
+            "url": "https://github.com/fosrl/windows-linux/releases/download/linux-0.5.0/pangolin-client-amd64-0.5.0.tar.gz"
         },
-        "version": "0.4.2"
+        "version": "0.5.0"
     },
     "zen-browser": {
         "cargoLock": null,

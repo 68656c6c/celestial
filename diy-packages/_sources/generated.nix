@@ -48,21 +48,21 @@
   };
   pangolin-cli = {
     pname = "pangolin-cli";
-    version = "0.24.3";
+    version = "0.25.0";
     src = fetchFromGitHub {
       owner = "fosrl";
       repo = "cli";
-      rev = "0.24.3";
+      rev = "0.25.0";
       fetchSubmodules = false;
-      sha256 = "sha256-tC2/VHUbyoF8A6sH0IGiiqbx6Kl53Y2tqZ0C/hOuMZw=";
+      sha256 = "sha256-ZF3qHrYEiXCdzvfytQjHcJknNsdasZTCDHcovbcww1U=";
     };
   };
   pangolin-client = {
     pname = "pangolin-client";
-    version = "0.4.2";
+    version = "0.5.0";
     src = fetchurl {
-      url = "https://github.com/fosrl/windows-linux/releases/download/linux-0.4.2/pangolin-client-amd64-0.4.2.tar.gz";
-      sha256 = "sha256-TUH1gjiwThyDASNlEM7YCAudrLjJoKCh2OWUPIFUYNE=";
+      url = "https://github.com/fosrl/windows-linux/releases/download/linux-0.5.0/pangolin-client-amd64-0.5.0.tar.gz";
+      sha256 = "sha256-RsVH+fLi1T2F/gUI4RVeXVu1aJ21ce14U1IO568QN8s=";
     };
   };
   zen-browser = {
