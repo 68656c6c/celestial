@@ -94,6 +94,7 @@ in
     enable = true;
     qemu.package = pkgs.qemu_kvm;
     qemu.swtpm.enable = true;
+    qemu.runAsRoot = false;
   };
   users.users.artesia.extraGroups = [ "libvirtd" ];
 
